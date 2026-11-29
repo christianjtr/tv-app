@@ -237,8 +237,8 @@ Look at this [article on how to deploy pre-built docker images](https://docs.ren
 <a name="009"></a>
 ### Proposed follow-up work
 
-The dependency/action update item remains manual per [ADR 0002](./docs/adr/0002-toolchain-readiness-before-stage-3.md). The catalog and regional-provider ideas are product proposals, not approved implementation work; agree on one scope and its acceptance criteria before starting, following [ADR 0001](./docs/adr/0001-sequential-modernization.md).
+The dependency/action update item remains manual per [ADR 0002](./docs/adr/0002-toolchain-readiness-before-stage-3.md). The Stage 3 discovery, detail-page, and personalization decisions are recorded in [ADR 0003](./docs/adr/0003-stage-3-discovery-and-personalization.md). It is a roadmap, not blanket authorization: implement one reviewed scope at a time, following [ADR 0001](./docs/adr/0001-sequential-modernization.md).
 
 -   Review dependency and action versions manually; revisit automation if update volume grows.
--   Expand the movie and TV catalogs beyond trending titles.
--   Add regional watch providers, then use saved preferences and trends for Top Picks.
+-   Expand discovery beyond trending with popular, regional availability, TV-on-air, theatrical, and upcoming categories.
+-   Add local preferences and My List before building the personalized TV Top Picks rail.
