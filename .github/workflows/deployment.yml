@@ -122,3 +122,17 @@ jobs:
                     --tag "$DOCKERHUB_USERNAME/$IMAGE_NAME:$GITHUB_SHA" \
                     .
                   docker push "$DOCKERHUB_USERNAME/$IMAGE_NAME:$GITHUB_SHA"
+            - name: Trigger Render deploy
+              env:
+                  RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+              run: |
+                  if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+                    echo "::error::Set the RENDER_DEPLOY_HOOK_URL repository secret."
+                    exit 1
+                  fi
+                  IMAGE_URL="docker.io/$DOCKERHUB_USERNAME/$IMAGE_NAME:$GITHUB_SHA"
+                  curl --fail --silent --show-error --output /dev/null \
+                    --connect-timeout 10 --max-time 30 \
+                    --get --data-urlencode "imgURL=$IMAGE_URL" \
+                    --write-out "Render deploy hook HTTP %{http_code}\n" \
+                    "$RENDER_DEPLOY_HOOK_URL"

@@ -12,6 +12,7 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 | ID | Finding | Evidence |
 |---|---|---|
 | F17 | GitHub's separate security alert count/details remain unverified because the CLI session is unauthenticated; the prior default-branch push notice reported 10 findings. | `gh auth status` still reports no authenticated host on 2026-11-29. |
+| F29 | Render's image-backed API was still running an old Docker Hub image after main pushed newer SHA-tagged images; automatic deployment via Render hook is being added, with live verification pending. | Docker Hub has image `fd53c2a…` and Actions run #120 succeeded, while Render still showed `721ce77…` and its `latest` tag was last pushed in 2024; see `.github/workflows/deployment.yml`. |
 
 ## Resolved findings
 
@@ -59,8 +60,8 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 
 ## Handoff
 
-- **Current:** `feat/title-details`, based on `origin/main` at `802286c` (PR #38 is merged). This scope adds movie director/top-billed cast, TV creators/aggregate cast, current/latest regular-season selection, season disclosure, and regional season providers, following [ADR 0003](docs/adr/0003-stage-3-discovery-and-personalization.md).
+- **Current:** `ci/render-image-deploy-hook`, based on `origin/main` at `fd53c2a` (PR #39 is merged). This scope triggers Render to deploy the immutable backend image just published by GitHub Actions.
 - **Responsive detail:** narrow screens replace the regular season cards with a native selector and a thumbnail of the active season; selection carries over when resizing. The full-bleed detail hero uses the main content width so a vertical scrollbar does not cause horizontal overflow. [Cypress](app/cypress/e2e/EpisodeRatings.cy.ts) covers both layouts and simulates the space reserved by a classic scrollbar.
-- **Checks:** server/client lint and production builds pass; 63 server tests, 32 client tests, and all 19 Cypress tests pass in Chrome 158 against the fixture-backed TMDB stub. E2E runs use a 500-request/minute catalog limit only under `NODE_ENV=e2e`; the production limit remains 60/minute. The client unit suite still logs an empty-image-`src` warning from `TVProgramRail.spec.tsx`; this scope does not change that component.
+- **Checks:** actionlint 1.7.12 and `git diff --check` pass. Application behavior is unchanged; app tests were not rerun for this workflow/docs-only change.
 - **Open verification:** episode-rating source parity remains unverified; the Render API request timed out, so the existing TMDB season-details rating source was kept unchanged. No Lighthouse or physical remote test. F17 remains open.
-- **Next:** maintainer review, commit, and merge of `feat/title-details`; wait for the maintainer's instruction before starting `feat/local-personalization`. The maintainer handles commits and merges.
+- **Next:** maintainer review, commit, and merge of `ci/render-image-deploy-hook`. Before merge, configure the `RENDER_DEPLOY_HOOK_URL` GitHub Actions secret. After merge, confirm the hook deploys the SHA-tagged image and `/api/browse/countries` returns 200. The maintainer handles commits and merges.
