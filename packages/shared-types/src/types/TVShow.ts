@@ -1,3 +1,5 @@
+import type { PersonCredit } from './Movie';
+
 export type TVShow = {
     id: number;
     name: string;
@@ -18,6 +20,24 @@ export type EpisodeRating = {
     name: string;
     airDate: string | null;
     rating: number | null;
+};
+
+export type WatchProvider = {
+    id: number;
+    name: string;
+    logo: string | null;
+};
+
+export type SeasonWatchProviders = {
+    region: string;
+    link: string | null;
+    providers: {
+        streaming: WatchProvider[];
+        free: WatchProvider[];
+        ads: WatchProvider[];
+        rent: WatchProvider[];
+        buy: WatchProvider[];
+    };
 };
 
 export type TVShowDetailed = TVShow & {
@@ -44,4 +64,8 @@ export type TVShowDetailed = TVShow & {
     homepage: string;
     episodeRuntime: number[];
     originalLanguage: string;
+    creators: string[];
+    cast: PersonCredit[];
+    featuredSeasonNumber?: number;
+    featuredSeasonLabel?: 'Current season' | 'Latest season';
 };

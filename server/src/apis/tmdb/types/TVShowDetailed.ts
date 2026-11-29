@@ -21,7 +21,7 @@ type TVShowEpisode = {
 export type TVShowDetailed = {
     adult: boolean;
     backdrop_path: string;
-    created_by: { id: number; credit_id: string; name: string; gender: number; profile_path: string }[];
+    created_by: { id: number; credit_id: string; name: string; gender: number; profile_path: string | null }[];
     episode_run_time: number[];
     first_air_date: string;
     genres: { id: number; name: string }[];
@@ -30,7 +30,7 @@ export type TVShowDetailed = {
     in_production: boolean;
     languages: string[];
     last_air_date: string;
-    last_episode_to_air: TVShowEpisode;
+    last_episode_to_air: TVShowEpisode | null;
     name: string;
     next_episode_to_air: TVShowEpisode | null;
     networks: { id: number; logo_path: string; name: string; origin_country: string }[];
@@ -60,4 +60,14 @@ export type TVShowDetailed = {
     type: string;
     vote_average: number;
     vote_count: number;
+    aggregate_credits: {
+        cast: {
+            id: number;
+            name: string;
+            profile_path: string | null;
+            roles: { character: string; episode_count: number }[];
+            total_episode_count: number;
+            order: number;
+        }[];
+    };
 };

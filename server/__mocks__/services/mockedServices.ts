@@ -24,6 +24,9 @@ tmdbAPIMock.services = {
         search: jest.fn().mockResolvedValue(TVShows),
         searchById: jest.fn().mockResolvedValue(tvShowDetailed),
         getEpisodeRatings: jest.fn().mockResolvedValue([]),
+        getSeasonWatchProviders: jest
+            .fn()
+            .mockResolvedValue({ region: 'US', link: null, providers: { streaming: [], free: [], ads: [], rent: [], buy: [] } }),
     },
     TrendingServices: {
         getTrendingMovies: jest.fn().mockResolvedValue(Movies),

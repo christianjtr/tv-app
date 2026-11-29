@@ -28,5 +28,9 @@
     "IMDBId": "tt17663992",
     "tagLine": "New York. New rules.",
     "homepage": "https://www.paramountmovies.com/movies/scream-vi",
-    "originalLanguage": "en"
+    "originalLanguage": "en",
+    "director": "Matt Bettinelli-Olpin",
+    "cast": [
+        { "id": 1, "name": "Melissa Barrera", "character": "Sam Carpenter", "profileImage": null }
+    ]
 }

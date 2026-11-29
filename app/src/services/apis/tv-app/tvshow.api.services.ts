@@ -1,7 +1,7 @@
 import { stringify } from 'qs';
 import { tvAppApi } from './tv-app.config';
 import requestJson from './requestJson';
-import { EpisodeRating, TVShow, TVShowDetailed, TimeWindow } from '@tv-app-packages/shared-types';
+import { EpisodeRating, SeasonWatchProviders, TVShow, TVShowDetailed, TimeWindow } from '@tv-app-packages/shared-types';
 
 const {
     config: { baseURL, isAPIMocked },
@@ -42,6 +42,17 @@ export const getEpisodeRatings = async (id: number, seasonNumber: number, signal
     if (isAPIMocked) return (await apiMock).episodeRatingsMock[seasonNumber] ?? [];
 
     return requestJson<EpisodeRating[]>(`${baseURL}/tv-shows/${id}/seasons/${seasonNumber}/episode-ratings`, signal);
+};
+
+export const getSeasonWatchProviders = async (
+    id: number,
+    seasonNumber: number,
+    region: string,
+    signal: AbortSignal
+): Promise<SeasonWatchProviders> => {
+    if (isAPIMocked) return (await apiMock).seasonWatchProvidersMock as SeasonWatchProviders;
+    const queryString = `?${stringify({ region })}`;
+    return requestJson<SeasonWatchProviders>(`${baseURL}/tv-shows/${id}/seasons/${seasonNumber}/watch-providers${queryString}`, signal);
 };
 
 export const getTrendingTVShows = async (timeWindow: TimeWindow, language?: string): Promise<TVShowResponse.TVShowTrends> => {

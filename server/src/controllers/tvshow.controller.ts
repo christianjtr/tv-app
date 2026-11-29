@@ -65,6 +65,19 @@ export async function getEpisodeRatings(request: Request, response: Response, ne
     }
 }
 
+export async function getSeasonWatchProviders(request: Request, response: Response, next: NextFunction): Promise<void> {
+    try {
+        const providers = await TVShowServices.getSeasonWatchProviders(
+            Number(request.params.id),
+            Number(request.params.seasonNumber),
+            request.query.region as string
+        );
+        response.status(HTTPStatus.OK).json(providers);
+    } catch (error) {
+        next(error);
+    }
+}
+
 export async function getTrendingTVShows(request: Request, response: Response, next: NextFunction): Promise<void> {
     try {
         const { safeFields } = request;

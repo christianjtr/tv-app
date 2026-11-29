@@ -90,5 +90,14 @@
     "title": "Fight Club",
     "video": false,
     "vote_average": 8.433,
-    "vote_count": 26280
+    "vote_count": 26280,
+    "credits": {
+        "cast": [
+            { "id": 819, "name": "Edward Norton", "profile_path": null, "character": "The Narrator", "order": 0 },
+            { "id": 287, "name": "Brad Pitt", "profile_path": "/cckcYc2v0yh1tc9QjRelptcOBKO.jpg", "character": "Tyler Durden", "order": 1 }
+        ],
+        "crew": [
+            { "id": 7467, "name": "David Fincher", "profile_path": null, "department": "Directing", "job": "Director" }
+        ]
+    }
 }

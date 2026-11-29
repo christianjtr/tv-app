@@ -1,6 +1,7 @@
 import supertest from 'supertest';
 import app from '../../src/app';
 import tmdbHTTPClient from '../../src/apis/tmdb/httpClient';
+import tvShowDetailed from '../../__fixtures__/tvShowDetailed.json';
 
 const agent = supertest(app);
 const uri = (id: number | string, season: number | string) => `/api/tv-shows/${id}/seasons/${season}/episode-ratings`;
@@ -62,7 +63,73 @@ it('normalizes a TV detail response without seasons as an upstream error', async
     const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue({ id: 1399, name: 'Game of Thrones', genres: [], seasons: null });
 
     await agent.get('/api/tv-shows/1399').expect(502, { error: { message: 'Catalog provider unavailable' } });
-    expect(get).toHaveBeenCalledWith('/tv/1399');
+    expect(get).toHaveBeenCalledWith('/tv/1399?append_to_response=aggregate_credits');
+});
+
+it('maps appended aggregate credits and features the latest regular season', async () => {
+    const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue(tvShowDetailed);
+
+    const response = await agent.get('/api/tv-shows/1399');
+
+    expect(response.status).toBe(200);
+    expect(get).toHaveBeenCalledWith('/tv/1399?append_to_response=aggregate_credits');
+    expect(response.body.creators).toEqual(['David Benioff', 'D.B. Weiss']);
+    expect(response.body.cast[0]).toMatchObject({ name: 'Kit Harington', character: 'Jon Snow' });
+    expect(response.body.featuredSeasonNumber).toBe(8);
+    expect(response.body.featuredSeasonLabel).toBe('Latest season');
+});
+
+it('validates and maps watch providers by region and season', async () => {
+    const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue({
+        id: 1399,
+        results: {
+            US: {
+                link: 'https://www.themoviedb.org/tv/1399/watch?locale=US',
+                flatrate: [{ logo_path: '/stream.png', provider_id: 8, provider_name: 'Stream One', display_priority: 1 }],
+                rent: [{ logo_path: null, provider_id: 9, provider_name: 'Rental', display_priority: 2 }],
+            },
+        },
+    });
+
+    await agent
+        .get('/api/tv-shows/1399/seasons/2/watch-providers')
+        .query({ region: 'US' })
+        .expect(200, {
+            region: 'US',
+            link: 'https://www.themoviedb.org/tv/1399/watch?locale=US',
+            providers: {
+                streaming: [{ id: 8, name: 'Stream One', logo: 'https://example.org/w92/stream.png' }],
+                free: [],
+                ads: [],
+                rent: [{ id: 9, name: 'Rental', logo: null }],
+                buy: [],
+            },
+        });
+    expect(get).toHaveBeenCalledWith('/tv/1399/season/2/watch/providers');
+    await agent
+        .get('/api/tv-shows/1399/seasons/2/watch-providers')
+        .query({ region: 'CA' })
+        .expect(200, {
+            region: 'CA',
+            link: null,
+            providers: { streaming: [], free: [], ads: [], rent: [], buy: [] },
+        });
+    expect(get).toHaveBeenCalledTimes(2);
+});
+
+it.each(['', 'us', 'USA', '1'])('rejects invalid provider region %s before requesting TMDB', async (region) => {
+    const get = jest.spyOn(tmdbHTTPClient, 'get');
+    await agent.get('/api/tv-shows/1399/seasons/1/watch-providers').query({ region }).expect(400);
+    expect(get).not.toHaveBeenCalled();
+});
+
+it('rejects unsafe watch-provider links from the upstream response', async () => {
+    jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue({
+        id: 1399,
+        results: { US: { link: 'javascript:alert(1)', flatrate: [] } },
+    });
+
+    await agent.get('/api/tv-shows/1399/seasons/5/watch-providers').query({ region: 'US' }).expect(502);
 });
 
 it('returns a normalized error for malformed season data and allows retry', async () => {

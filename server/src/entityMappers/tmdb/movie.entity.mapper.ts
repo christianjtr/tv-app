@@ -45,6 +45,7 @@ export const movieDetailedMapper = (source: TMDB.MovieDetailed): MovieDetailed =
         homepage,
         runtime,
         original_language,
+        credits,
     } = source;
 
     return {
@@ -66,5 +67,15 @@ export const movieDetailedMapper = (source: TMDB.MovieDetailed): MovieDetailed =
         tagLine: tagline,
         homepage: homepage,
         originalLanguage: original_language,
+        director: credits.crew.find(({ department, job }) => department === 'Directing' && job === 'Director')?.name,
+        cast: credits.cast
+            .sort((a, b) => a.order - b.order)
+            .slice(0, 8)
+            .map(({ id, name, profile_path, character }) => ({
+                id,
+                name,
+                character,
+                profileImage: profile_path ? `${baseImgURL}/w185${profile_path}` : null,
+            })),
     };
 };

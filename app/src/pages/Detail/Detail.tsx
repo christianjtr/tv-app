@@ -3,7 +3,6 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { AllowedTVProgramResource } from '@app-types/TVProgram';
 import { useFetchTVProgram } from '@hooks/useFetchTVProgram';
 import { useBasePathCheckerForDetailedPage } from '@hooks/useSearchQueryParams';
-import { Rating } from '@components/TVProgamItem/TVProgramItem';
 import EpisodeRatingGrid from './EpisodeRatingGrid';
 import { Loading } from '@layout';
 import formatReleaseDate from '../../utils/formatReleaseDate';
@@ -21,6 +20,7 @@ const Detail: React.FC = (): React.ReactElement => {
     const title = tvProgram?.title || tvProgram?.name;
     const releaseDate = tvProgram?.releaseDate || tvProgram?.firstAirDate;
     const formattedReleaseDate = releaseDate ? formatReleaseDate(releaseDate) : '';
+    const cast = tvProgram?.cast?.slice(0, 6) ?? [];
 
     const isTVShow = basePath === 'tv-shows';
 
@@ -52,7 +52,7 @@ const Detail: React.FC = (): React.ReactElement => {
                         <h1 className="detail-title">{title}</h1>
                         <div className="detail-meta">
                             <div className="detail-meta__group">
-                                <Rating value={tvProgram?.rating as number} className="text-base p-3 border-none" />
+                                {typeof tvProgram?.rating === 'number' && <span className="detail-score">{tvProgram.rating.toFixed(1)} / 10</span>}
                                 {!isTVShow && (
                                     <>
                                         <img src={ClockIcon} className="inline-block" alt="" width="16" />
@@ -105,10 +105,49 @@ const Detail: React.FC = (): React.ReactElement => {
                             ))}
                         </div>
                         <p className="detail-description">{tvProgram?.description}</p>
+                        {(isTVShow ? tvProgram?.creators?.length : tvProgram?.director) || cast.length > 0 ? (
+                            <section className="detail-credits" aria-labelledby="detail-credits-title" data-cy="detail-credits">
+                                <h2 id="detail-credits-title">Credits</h2>
+                                {!isTVShow && tvProgram?.director && (
+                                    <p>
+                                        <strong>Director</strong> {tvProgram.director}
+                                    </p>
+                                )}
+                                {isTVShow && tvProgram?.creators?.length ? (
+                                    <p>
+                                        <strong>Created by</strong> {tvProgram.creators.join(', ')}
+                                    </p>
+                                ) : null}
+                                {cast.length > 0 && (
+                                    <div>
+                                        <h3>Cast</h3>
+                                        <ul className="detail-cast">
+                                            {cast.map((person) => (
+                                                <li key={person.id}>
+                                                    {person.profileImage && (
+                                                        <img src={person.profileImage} alt="" aria-hidden="true" loading="lazy" />
+                                                    )}
+                                                    <span>{person.name}</span>
+                                                    {person.character && <small>{person.character}</small>}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </section>
+                        ) : null}
                     </div>
                 </div>
             </div>
-            {isTVShow && tvProgram?.id && <EpisodeRatingGrid key={id} showId={tvProgram.id} seasons={tvProgram.seasons} />}
+            {isTVShow && tvProgram?.id && (
+                <EpisodeRatingGrid
+                    key={id}
+                    showId={tvProgram.id}
+                    seasons={tvProgram.seasons}
+                    featuredSeasonNumber={tvProgram.featuredSeasonNumber}
+                    featuredSeasonLabel={tvProgram.featuredSeasonLabel}
+                />
+            )}
         </>
     );
 };

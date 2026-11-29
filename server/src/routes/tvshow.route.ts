@@ -14,6 +14,16 @@ router.get(
     validateRequest,
     TVShowController.getEpisodeRatings
 );
+router.get(
+    '/:id/seasons/:seasonNumber/watch-providers',
+    param('id').isInt({ min: 1, max: 2_147_483_647 }),
+    param('seasonNumber').isInt({ min: 1, max: 2_147_483_647 }),
+    query('region')
+        .isString()
+        .matches(/^[A-Z]{2}$/),
+    validateRequest,
+    TVShowController.getSeasonWatchProviders
+);
 router.get('/:id', param('id').isInt({ min: 1 }), validateRequest, TVShowController.searchById);
 
 export default router;

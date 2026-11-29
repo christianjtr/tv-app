@@ -119,6 +119,15 @@ main:has(.detail-container__wrapper) {
     color: #fff;
 }
 
+.detail-score {
+    background: rgb(247 168 212 / 14%);
+    border-radius: 0.55rem;
+    color: #f7a8d4;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 0.6rem 0.8rem;
+}
+
 .detail-genres {
     display: flex;
     flex-wrap: wrap;
@@ -139,6 +148,65 @@ main:has(.detail-container__wrapper) {
     line-height: 1.75;
     margin-top: 1.75rem;
     max-width: 62ch;
+}
+
+.detail-credits {
+    margin-top: 1.6rem;
+}
+
+.detail-credits h2,
+.detail-credits h3 {
+    color: #f7f5fb;
+    font-weight: 650;
+    margin-bottom: 0.45rem;
+}
+
+.detail-credits h2 {
+    font-size: 1.15rem;
+}
+
+.detail-credits h3 {
+    font-size: 0.95rem;
+    margin-top: 0.8rem;
+}
+
+.detail-credits p {
+    color: #c0bdce;
+    line-height: 1.5;
+}
+
+.detail-credits strong {
+    color: #f7f5fb;
+    margin-right: 0.45rem;
+}
+
+.detail-cast {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.detail-cast li {
+    align-items: center;
+    color: #f7f5fb;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 0.55rem;
+    font-size: 0.9rem;
+    min-width: 10rem;
+}
+
+.detail-cast img {
+    aspect-ratio: 2 / 3;
+    border-radius: 0.25rem;
+    grid-row: span 2;
+    object-fit: cover;
+    width: 2.5rem;
+}
+
+.detail-cast small {
+    color: #c0bdce;
+    font-size: 0.78rem;
 }
 
 .season-section {

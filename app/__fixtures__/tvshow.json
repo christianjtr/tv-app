@@ -107,5 +107,9 @@
     "originalLanguage": "ja",
     "numberOfEpisodes": 87,
     "numberOfSeasons": 4,
-    "episodeRuntime": []
+    "episodeRuntime": [],
+    "creators": ["Hajime Isayama"],
+    "cast": [],
+    "featuredSeasonNumber": 4,
+    "featuredSeasonLabel": "Latest season"
 }
