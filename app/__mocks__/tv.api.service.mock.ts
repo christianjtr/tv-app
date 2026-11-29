@@ -20,5 +20,16 @@ export default {
     tvshowMock,
     tvshowsMock,
     episodeRatingsMock,
+    seasonWatchProvidersMock: {
+        region: 'US',
+        link: 'https://www.themoviedb.org/tv/1399/watch?locale=US',
+        providers: {
+            streaming: [{ id: 8, name: 'Stream Eight', logo: 'https://example.org/provider.png' }],
+            free: [],
+            ads: [],
+            rent: [],
+            buy: [],
+        },
+    },
     countriesMock,
 };

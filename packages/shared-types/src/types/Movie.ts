@@ -13,6 +13,13 @@ export type Movie = {
     };
 };
 
+export type PersonCredit = {
+    id: number;
+    name: string;
+    profileImage: string | null;
+    character?: string;
+};
+
 export type MovieDetailed = Movie & {
     IMDBId: string;
     tagLine: string;
@@ -20,4 +27,6 @@ export type MovieDetailed = Movie & {
     homepage: string;
     runtime: number;
     originalLanguage: string;
+    director?: string;
+    cast: PersonCredit[];
 };

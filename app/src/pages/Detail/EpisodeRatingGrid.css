@@ -59,6 +59,95 @@
     gap: 0.85rem;
 }
 
+.episode-ratings__more-seasons {
+    background: transparent;
+    border: 1px solid var(--ratings-line);
+    border-radius: 0.5rem;
+    color: #f7a8d4;
+    cursor: pointer;
+    font: inherit;
+    margin: 0.25rem 0 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+}
+
+.episode-ratings__more-seasons:hover {
+    background: rgb(247 168 212 / 8%);
+}
+
+.episode-ratings__featured-season {
+    color: #f2cb86;
+    display: inline-block;
+    font-size: 0.85rem;
+    margin-top: 0.35rem;
+}
+
+.season-providers {
+    border-top: 1px solid var(--ratings-line);
+    margin: 1.25rem 0;
+    padding-top: 1rem;
+}
+
+.season-providers h3 {
+    color: #f7f5fb;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.season-providers h4 {
+    color: #c0bdce;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.season-providers p {
+    color: var(--ratings-muted);
+    margin: 0.4rem 0 0.75rem;
+}
+
+.season-providers a {
+    color: #f7a8d4;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.season-providers__group {
+    margin-top: 0.8rem;
+}
+
+.season-providers__group ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.season-providers__group li {
+    align-items: center;
+    background: var(--ratings-surface);
+    border: 1px solid var(--ratings-line);
+    border-radius: 0.5rem;
+    color: #f7f5fb;
+    display: inline-flex;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.65rem;
+}
+
+.season-providers__group img {
+    border-radius: 0.25rem;
+    height: 1.8rem;
+    object-fit: cover;
+    width: 1.8rem;
+}
+
+.season-providers__tmdb-link {
+    display: inline-block;
+    margin-top: 0.9rem;
+}
+
 .episode-ratings__season-select {
     display: none;
 }
@@ -320,6 +409,10 @@
         min-height: 2.75rem;
         padding: 0.4rem 0.7rem;
         width: 100%;
+    }
+
+    .episode-ratings__more-seasons {
+        display: none;
     }
 }
 

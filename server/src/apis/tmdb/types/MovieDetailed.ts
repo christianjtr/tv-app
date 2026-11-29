@@ -36,4 +36,20 @@ export type MovieDetailed = {
     video: boolean;
     vote_average: number;
     vote_count: number;
+    credits: {
+        cast: {
+            id: number;
+            name: string;
+            profile_path: string | null;
+            character: string;
+            order: number;
+        }[];
+        crew: {
+            id: number;
+            name: string;
+            profile_path: string | null;
+            department: string;
+            job: string;
+        }[];
+    };
 };

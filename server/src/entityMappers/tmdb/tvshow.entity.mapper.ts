@@ -48,7 +48,18 @@ export const tvshowDetailedMapper = (source: TMDB.TVShowDetailed): TVShowDetaile
         number_of_seasons,
         seasons,
         episode_run_time,
+        created_by,
+        aggregate_credits,
+        next_episode_to_air,
+        last_episode_to_air,
     } = source;
+
+    const regularSeasons = seasons.filter(({ season_number }) => season_number > 0);
+    const nextSeason = next_episode_to_air?.season_number;
+    const lastSeason = last_episode_to_air?.season_number;
+    const currentSeason = regularSeasons.find(({ season_number }) => season_number === nextSeason)?.season_number;
+    const latestSeason = regularSeasons.find(({ season_number }) => season_number === lastSeason)?.season_number;
+    const featuredSeasonNumber = currentSeason ?? latestSeason;
 
     return {
         id,
@@ -86,5 +97,17 @@ export const tvshowDetailedMapper = (source: TMDB.TVShowDetailed): TVShowDetaile
         numberOfEpisodes: number_of_episodes,
         numberOfSeasons: number_of_seasons,
         episodeRuntime: episode_run_time,
+        creators: created_by.map(({ name }) => name),
+        cast: aggregate_credits.cast
+            .sort((a, b) => b.total_episode_count - a.total_episode_count || a.order - b.order)
+            .slice(0, 8)
+            .map(({ id, name, profile_path, roles }) => ({
+                id,
+                name,
+                character: [...roles].sort((a, b) => b.episode_count - a.episode_count)[0]?.character,
+                profileImage: profile_path ? `${baseImgURL}/w185${profile_path}` : null,
+            })),
+        featuredSeasonNumber,
+        featuredSeasonLabel: currentSeason ? 'Current season' : latestSeason ? 'Latest season' : undefined,
     };
 };

@@ -108,7 +108,7 @@ paths:
                     description: Server error
     /movies/{movieId}:
         get:
-            summary: Return a movie by its Id
+            summary: Return a movie with director and cast credits
             tags:
                 - Movies
             parameters:
@@ -181,7 +181,7 @@ paths:
                     description: Server error
     /tv-shows/{tvShowId}:
         get:
-            summary: Return a tv show by its Id
+            summary: Return a TV show with creators and aggregate cast credits
             tags:
                 - TV Shows
             parameters:
@@ -250,6 +250,45 @@ paths:
                     description: Invalid TV show ID or season number
                 '502':
                     description: Catalog provider unavailable or returned invalid season data
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
+                '500':
+                    description: Server error
+    /tv-shows/{tvShowId}/seasons/{seasonNumber}/watch-providers:
+        get:
+            summary: Return regional watch providers for a TV season
+            tags:
+                - TV Shows
+            parameters:
+                - name: tvShowId
+                  in: path
+                  required: true
+                  schema:
+                      type: integer
+                      format: int32
+                      minimum: 1
+                - name: seasonNumber
+                  in: path
+                  required: true
+                  description: Regular season number; specials are not supported
+                  schema:
+                      type: integer
+                      format: int32
+                      minimum: 1
+                - name: region
+                  in: query
+                  required: true
+                  description: ISO 3166-1 alpha-2 region code
+                  schema:
+                      type: string
+                      pattern: '^[A-Z]{2}$'
+            responses:
+                '200':
+                    description: Season availability grouped by streaming, free, ad-supported, rental, and purchase offers
+                '400':
+                    description: Invalid TV show ID, season number, or region
+                '502':
+                    description: Catalog provider unavailable or returned invalid provider data
                 '429':
                     description: Rate limit exceeded; retry after the time in the Retry-After header
                 '500':

@@ -1,7 +1,9 @@
 import { createElement, useEffect, useMemo, useState } from 'react';
-import type { EpisodeRating, TVShowDetailed } from '@tv-app-packages/shared-types';
-import { getEpisodeRatings } from '@services/apis/tv-app/tvshow.api.services';
+import { Link } from 'react-router-dom';
+import type { EpisodeRating, SeasonWatchProviders as SeasonWatchProvidersData, TVShowDetailed } from '@tv-app-packages/shared-types';
+import { getEpisodeRatings, getSeasonWatchProviders } from '@services/apis/tv-app/tvshow.api.services';
 import SeasonCard from '@components/SeasonCard';
+import { getUserPreferences } from '@services/userPreferences';
 import './EpisodeRatingGrid.css';
 
 type Season = TVShowDetailed['seasons'][number];
@@ -15,9 +17,9 @@ const ratingBands = [
 ];
 
 function episodeCell(episode: EpisodeRating | undefined, result: SeasonRatings | undefined, expectedEpisode: boolean, today: string) {
-    if (result === undefined) return <span className="episode-ratings__state">Cargando</span>;
-    if (result === 'unavailable') return <span className="episode-ratings__state">No disponible</span>;
-    if (!episode && expectedEpisode) return <span className="episode-ratings__state">Sin nota</span>;
+    if (result === undefined) return <span className="episode-ratings__state">Loading</span>;
+    if (result === 'unavailable') return <span className="episode-ratings__state">Unavailable</span>;
+    if (!episode && expectedEpisode) return <span className="episode-ratings__state">No rating data</span>;
     if (!episode) return <span className="episode-ratings__gap">—</span>;
     if (episode.airDate && episode.airDate > today) return <span className="episode-ratings__chip">Upcoming</span>;
     if (episode.rating === null) return <span className="episode-ratings__chip">No votes</span>;
@@ -63,12 +65,11 @@ function EpisodeGrid({ showId, season }: { showId: number; season: Season }) {
 
     const episodeCount = Math.max(season.numberOfEpisodes, ratings instanceof Map ? Math.max(0, ...ratings.keys()) : 0);
     const episodeNumbers = Array.from({ length: episodeCount }, (_, index) => index + 1);
-    const hasNoEpisodeRatings = ratings instanceof Map && !Array.from(ratings.values()).some(({ rating }) => rating !== null);
     const today = new Date().toISOString().slice(0, 10);
-    if (hasNoEpisodeRatings) {
+    if (ratings instanceof Map && ratings.size === 0) {
         return (
             <p className="episode-ratings__status" role="status">
-                {episodeNumbers.length === 0 ? `No episodes are listed for ${season.name}.` : `No episode ratings are available for ${season.name}.`}
+                {episodeNumbers.length === 0 ? `No episodes are listed for ${season.name}.` : `No episode data is available for ${season.name}.`}
             </p>
         );
     }
@@ -80,7 +81,7 @@ function EpisodeGrid({ showId, season }: { showId: number; season: Season }) {
 
     return (
         <>
-            <p className="episode-ratings__status" role="status">
+            <p className="episode-ratings__status" role={ratings === 'unavailable' ? 'alert' : 'status'}>
                 {status}
             </p>
             <ul className="episode-ratings__legend" aria-label="Rating scale">
@@ -119,14 +120,108 @@ function EpisodeGrid({ showId, season }: { showId: number; season: Season }) {
     );
 }
 
-export default function EpisodeRatingGrid({ showId, seasons }: { showId: number; seasons?: Season[] }) {
+function SeasonAvailability({ showId, seasonNumber }: { showId: number; seasonNumber: number }) {
+    const [region] = useState(() => getUserPreferences().region ?? '');
+    const [availability, setAvailability] = useState<SeasonWatchProvidersData | 'unavailable'>();
+
+    useEffect(() => {
+        if (!region) {
+            setAvailability(undefined);
+            return;
+        }
+        const controller = new AbortController();
+        queueMicrotask(() => {
+            if (controller.signal.aborted) return;
+            getSeasonWatchProviders(showId, seasonNumber, region, controller.signal)
+                .then((result) => {
+                    if (!controller.signal.aborted) setAvailability(result);
+                })
+                .catch(() => {
+                    if (!controller.signal.aborted) setAvailability('unavailable');
+                });
+        });
+        return () => controller.abort();
+    }, [showId, seasonNumber, region]);
+
+    const categories = [
+        ['streaming', 'Streaming'],
+        ['free', 'Free'],
+        ['ads', 'With ads'],
+        ['rent', 'Rent'],
+        ['buy', 'Buy'],
+    ] as const;
+
+    return (
+        <section className="season-providers" aria-labelledby="season-providers-title">
+            <h3 id="season-providers-title">Where to watch · {region || 'Choose a region'}</h3>
+            <p className="season-providers__attribution">
+                Availability data by{' '}
+                <a href="https://www.justwatch.com/" target="_blank" rel="noreferrer">
+                    JustWatch
+                </a>
+                .
+            </p>
+            {!region ? (
+                <p role="status">
+                    Choose a region in <Link to="/browse?category=streaming">Browse</Link> to see availability.
+                </p>
+            ) : availability === undefined ? (
+                <p role="status">Loading providers…</p>
+            ) : availability === 'unavailable' ? (
+                <p role="alert">Season availability could not be loaded. Try again later.</p>
+            ) : (
+                <>
+                    {categories.map(([key, label]) => {
+                        const providers = availability.providers[key];
+                        if (!providers.length) return null;
+                        return (
+                            <div className="season-providers__group" key={key}>
+                                <h4>{label}</h4>
+                                <ul>
+                                    {providers.map((provider) => (
+                                        <li key={provider.id}>
+                                            {provider.logo && <img src={provider.logo} alt="" aria-hidden="true" loading="lazy" />}
+                                            <span>{provider.name}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        );
+                    })}
+                    {!categories.some(([key]) => availability.providers[key].length) && <p role="status">No providers found for {region}.</p>}
+                    {availability.link && (
+                        <a className="season-providers__tmdb-link" href={availability.link} target="_blank" rel="noreferrer">
+                            View offers on TMDB
+                        </a>
+                    )}
+                </>
+            )}
+        </section>
+    );
+}
+
+export default function EpisodeRatingGrid({
+    showId,
+    seasons,
+    featuredSeasonNumber,
+    featuredSeasonLabel,
+}: {
+    showId: number;
+    seasons?: Season[];
+    featuredSeasonNumber?: number;
+    featuredSeasonLabel?: TVShowDetailed['featuredSeasonLabel'];
+}) {
     const regularSeasons = useMemo(
         () => seasons?.filter(({ seasonNumber }) => seasonNumber > 0).sort((a, b) => a.seasonNumber - b.seasonNumber) ?? [],
         [seasons]
     );
-    const [selectedSeasonNumber, setSelectedSeasonNumber] = useState(() => regularSeasons[0]?.seasonNumber);
+    const [selectedSeasonNumber, setSelectedSeasonNumber] = useState(
+        () => regularSeasons.find(({ seasonNumber }) => seasonNumber === featuredSeasonNumber)?.seasonNumber ?? regularSeasons[0]?.seasonNumber
+    );
+    const [showAllSeasons, setShowAllSeasons] = useState(false);
     const selectedSeason = regularSeasons.find(({ seasonNumber }) => seasonNumber === selectedSeasonNumber) ?? regularSeasons[0];
     if (!seasons?.length) return null;
+    const visibleSeasons = showAllSeasons ? regularSeasons : selectedSeason ? [selectedSeason] : [];
 
     return (
         <section className="season-section episode-ratings" aria-labelledby="episode-ratings-title">
@@ -158,8 +253,18 @@ export default function EpisodeRatingGrid({ showId, seasons }: { showId: number;
                             ))}
                         </select>
                     )}
+                    {regularSeasons.length > 1 && (
+                        <button
+                            type="button"
+                            className="episode-ratings__more-seasons"
+                            aria-expanded={showAllSeasons}
+                            onClick={() => setShowAllSeasons((expanded) => !expanded)}
+                        >
+                            {showAllSeasons ? 'Show fewer seasons' : 'View more seasons'}
+                        </button>
+                    )}
                     <div className={`episode-ratings__season-list${selectedSeason ? ' episode-ratings__season-list--selectable' : ''}`}>
-                        {seasons.map((season) => (
+                        {visibleSeasons.map((season) => (
                             <SeasonCard
                                 info={season}
                                 key={season.id}
@@ -179,12 +284,20 @@ export default function EpisodeRatingGrid({ showId, seasons }: { showId: number;
                                         <span className="episode-ratings__episode-count">{selectedSeason.numberOfEpisodes}</span> episodes
                                         <span className="episode-ratings__source">TMDB community scores · out of 10</span>
                                     </p>
+                                    {selectedSeason.seasonNumber === featuredSeasonNumber && featuredSeasonLabel && (
+                                        <span className="episode-ratings__featured-season">{featuredSeasonLabel}</span>
+                                    )}
                                 </div>
                             </div>
+                            <SeasonAvailability
+                                key={`${showId}-${selectedSeason.seasonNumber}`}
+                                showId={showId}
+                                seasonNumber={selectedSeason.seasonNumber}
+                            />
                             <EpisodeGrid key={selectedSeason.seasonNumber} showId={showId} season={selectedSeason} />
                         </>
                     ) : (
-                        <p>No episode ratings are available for these seasons.</p>
+                        <p>No regular seasons are available.</p>
                     )}
                 </div>
             </div>

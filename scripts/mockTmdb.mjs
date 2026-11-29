@@ -99,7 +99,32 @@ const server = createServer((request, response) => {
                 ],
             });
         }
+        if (season === '8') {
+            return send(200, {
+                episodes: Array.from({ length: 6 }, (_, index) => ({
+                    episode_number: index + 1,
+                    name: `Final Season Episode ${index + 1}`,
+                    air_date: '2019-05-19',
+                    vote_average: 7.5,
+                    vote_count: 100,
+                })),
+            });
+        }
         return send(200, { episodes: [] });
+    }
+    const providerMatch = /^\/3\/tv\/1399\/season\/(\d+)\/watch\/providers$/.exec(pathname);
+    if (providerMatch) {
+        const season = Number(providerMatch[1]);
+        return send(200, {
+            id: 1399,
+            results: {
+                US: {
+                    link: `https://www.themoviedb.org/tv/1399-game-of-thrones/watch?locale=US&season=${season}`,
+                    flatrate: [{ logo_path: '/provider.png', provider_id: 8, provider_name: season === 1 ? 'Stream One' : 'Stream Eight', display_priority: 1 }],
+                    rent: [{ logo_path: null, provider_id: 9, provider_name: 'Rental Service', display_priority: 2 }],
+                },
+            },
+        });
     }
     if (/^\/3\/movie\/\d+$/.test(pathname)) return send(200, movieDetailed);
     if (/^\/3\/tv\/\d+$/.test(pathname)) return send(200, tvShowDetailed);

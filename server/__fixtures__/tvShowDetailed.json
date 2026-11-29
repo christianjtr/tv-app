@@ -209,5 +209,25 @@
     "tagline": "Winter Is Coming",
     "type": "Scripted",
     "vote_average": 8.438,
-    "vote_count": 21390
+    "vote_count": 21390,
+    "aggregate_credits": {
+        "cast": [
+            {
+                "id": 1223786,
+                "name": "Kit Harington",
+                "profile_path": null,
+                "roles": [{ "character": "Jon Snow", "episode_count": 62 }],
+                "total_episode_count": 62,
+                "order": 0
+            },
+            {
+                "id": 117642,
+                "name": "Emilia Clarke",
+                "profile_path": "/wRbjVBdDo5qHAEOVYoMWpM58FSA.jpg",
+                "roles": [{ "character": "Daenerys Targaryen", "episode_count": 62 }],
+                "total_episode_count": 62,
+                "order": 1
+            }
+        ]
+    }
 }

@@ -9,7 +9,8 @@ const router = Router();
 // shortcut: this limiter is per process; use a shared store if the API scales to multiple instances.
 const catalogRateLimiter = rateLimit({
     windowMs: 60_000,
-    limit: 60,
+    // The multi-spec browser run exercises more routes than the production request budget.
+    limit: process.env.NODE_ENV === 'e2e' ? 500 : 60,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (_request, response) => {

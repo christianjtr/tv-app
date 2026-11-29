@@ -4,6 +4,7 @@ import { UpstreamError } from '../../src/apis/tmdb/httpClient';
 import tmdbHTTPClient from '../../src/apis/tmdb/httpClient';
 import tmdbMoviesResponse from '../../__fixtures__/trendingMovies.json';
 import tmdbTVShowsResponse from '../../__fixtures__/trendingTVShows.json';
+import movieDetailed from '../../__fixtures__/movieDetailed.json';
 
 import app from '../../src/app';
 
@@ -95,6 +96,17 @@ describe('Integration test ::: movie endpoint services', () => {
 
         expect(response.statusCode).toBe(HTTPStatus.BAD_GATEWAY);
         expect(response.body).toEqual({ error: { message: 'Catalog provider unavailable' } });
+    });
+
+    it('[GET] /:id > appends credits and maps the movie director and top-billed cast', async () => {
+        const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue(movieDetailed);
+
+        const response = await agent.get('/api/movies/550');
+
+        expect(response.statusCode).toBe(HTTPStatus.OK);
+        expect(get).toHaveBeenCalledWith('/movie/550?append_to_response=credits');
+        expect(response.body.director).toBe('David Fincher');
+        expect(response.body.cast.map(({ name }: { name: string }) => name)).toEqual(['Edward Norton', 'Brad Pitt']);
     });
 
     it('[GET] /:id > rejects malformed movie genres before they reach the UI', async () => {

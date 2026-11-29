@@ -2,11 +2,27 @@ describe('Episode ratings', () => {
     it('selects seasons to show larger episode ratings without nested scrolling', () => {
         cy.viewport(390, 844);
         cy.intercept('GET', '**/api/tv-shows/1399/seasons/*/episode-ratings').as('seasonRatings');
-        cy.visit(`${Cypress.expose('APP_HOME_URL')}/tv-shows/1399`);
+        cy.intercept('GET', '**/api/tv-shows/1399/seasons/*/watch-providers*').as('seasonProviders');
+        cy.intercept('GET', '**/api/tv-shows/1399/seasons/3/watch-providers*', {
+            statusCode: 502,
+            body: { error: { message: 'Catalog provider unavailable' } },
+        }).as('seasonProviderError');
+        cy.visit(`${Cypress.expose('APP_HOME_URL')}/tv-shows/1399`, {
+            onBeforeLoad(window) {
+                window.localStorage.setItem('tv-app.preferences', JSON.stringify({ region: 'US' }));
+            },
+        });
 
         cy.get('.episode-ratings__layout').should('be.visible');
+        cy.get('.detail-score').should('contain.text', '/ 10');
+        cy.get('[data-cy="detail-credits"]')
+            .should('contain.text', 'David Benioff')
+            .and('contain.text', 'Kit Harington')
+            .and('not.contain.text', 'Director');
         const seasonSelect = '.episode-ratings__season-select';
-        cy.get(seasonSelect).should('be.visible').and('have.value', '1');
+        cy.get(seasonSelect).should('be.visible').and('have.value', '8');
+        cy.get(`${seasonSelect} option`).should('have.length', 8);
+        cy.get('.episode-ratings__more-seasons').should('not.be.visible');
         cy.get('.episode-ratings__season-list').should('not.be.visible');
         cy.get('#episode-ratings-title').should(($heading) => {
             const appWindow = $heading[0].ownerDocument.defaultView!;
@@ -15,6 +31,7 @@ describe('Episode ratings', () => {
             );
             expect(appWindow.getComputedStyle($heading[0]).color).to.equal('rgb(247, 168, 212)');
         });
+        cy.contains('.episode-ratings__featured-season', 'Latest season').should('be.visible');
         cy.contains('.episode-ratings__heading p', 'original air dates').should('be.visible');
         cy.get('.episode-ratings__seasons, .episode-ratings__comparison').should(($sections) => {
             $sections.each((_, section) => {
@@ -23,7 +40,18 @@ describe('Episode ratings', () => {
             });
         });
         cy.wait('@seasonRatings');
+        cy.wait('@seasonProviders');
+        cy.contains('.episode-ratings__comparison-heading h3', 'Season 8').should('be.visible');
+        cy.contains('.season-providers__group', 'Stream Eight').should('be.visible');
+        cy.contains('.season-providers__attribution', 'JustWatch').should('be.visible');
+        cy.get('.season-providers__tmdb-link').should('have.attr', 'href').and('include', 'themoviedb.org');
+        cy.get('.episode-ratings__episode').should('have.length', 6);
+
+        cy.get(seasonSelect).select('1');
+        cy.wait('@seasonRatings');
+        cy.wait('@seasonProviders');
         cy.contains('.episode-ratings__comparison-heading h3', 'Season 1').should('be.visible');
+        cy.contains('.season-providers__group', 'Stream One').should('be.visible');
         cy.contains('.episode-ratings__comparison-heading p', 'TMDB community scores').should('be.visible');
         cy.get('.episode-ratings__episode').should('have.length', 12);
         cy.get('.episode-ratings__episode').first().should('contain.text', 'Winter Is Coming').and('contain.text', '9.1');
@@ -61,7 +89,7 @@ describe('Episode ratings', () => {
         cy.get('.episode-ratings__episode').should('have.length', 10);
         cy.get('.episode-ratings__episode').eq(0).should('contain.text', 'The North Remembers').and('contain.text', 'No votes');
         cy.get('.episode-ratings__episode').eq(1).should('contain.text', 'The Night Lands').and('contain.text', 'Upcoming');
-        cy.get('.episode-ratings__episode').eq(2).should('contain.text', 'Episode 3').and('contain.text', 'Sin nota');
+        cy.get('.episode-ratings__episode').eq(2).should('contain.text', 'Episode 3').and('contain.text', 'No rating data');
         cy.get('.episode-ratings__episode').eq(9).should('contain.text', 'Valar Morghulis').and('contain.text', '8.4');
         cy.get('.episode-ratings__grid').should(($grid) => {
             expect($grid[0].scrollHeight).to.equal($grid[0].clientHeight);
@@ -70,14 +98,17 @@ describe('Episode ratings', () => {
 
         cy.get(seasonSelect).select('3');
         cy.wait('@seasonRatings');
-        cy.contains('[role="status"]', 'Season 3 could not be loaded').should('be.visible');
-        cy.get('.episode-ratings__episode').should('have.length', 10).and('contain.text', 'No disponible');
+        cy.wait('@seasonProviderError');
+        cy.contains('[role="alert"]', 'Season 3 could not be loaded').should('be.visible');
+        cy.contains('.season-providers [role="alert"]', 'Season availability could not be loaded').should('be.visible');
+        cy.get('.episode-ratings__episode').should('have.length', 10).and('contain.text', 'Unavailable');
 
         cy.get(seasonSelect).select('4');
         cy.wait('@seasonRatings');
-        cy.get('.episode-ratings__grid').should('not.exist');
-        cy.contains('[role="status"]', 'No episode ratings are available for Season 4').should('be.visible');
-        cy.get('@seasonRatings.all').should('have.length', 4);
+        cy.wait('@seasonProviders');
+        cy.get('.episode-ratings__grid').should('be.visible');
+        cy.get('.episode-ratings__episode').should('have.length', 10).and('contain.text', 'No votes').and('contain.text', 'No rating data');
+        cy.get('@seasonRatings.all').should('have.length', 5);
         cy.document()
             .its('documentElement')
             .should((documentElement) => {
@@ -99,8 +130,9 @@ describe('Episode ratings', () => {
         cy.viewport(1280, 900);
         cy.get(seasonSelect).should('not.be.visible');
         cy.get('.episode-ratings__season-list').should('be.visible');
-        cy.get('.episode-ratings__grid').should('not.exist');
-        cy.get('.episode-ratings__season-list .season-card').should('have.length', 9);
+        cy.get('.episode-ratings__more-seasons').should('contain.text', 'View more seasons').and('have.attr', 'aria-expanded', 'false').click();
+        cy.get('.episode-ratings__more-seasons').should('have.attr', 'aria-expanded', 'true');
+        cy.get('.episode-ratings__season-list .season-card').should('have.length', 8);
         cy.get('.episode-ratings__season-list').should(($list) => {
             expect($list[0].scrollHeight).to.equal($list[0].clientHeight);
         });
@@ -134,7 +166,15 @@ describe('Episode ratings', () => {
     it('does not offer an episode grid for movies or series without seasons', () => {
         cy.visit(`${Cypress.expose('APP_HOME_URL')}/movies/550`);
         cy.get('h1').should('not.be.empty');
+        cy.get('.detail-score').should('contain.text', '/ 10');
+        cy.get('[data-cy="detail-credits"]')
+            .should('contain.text', 'David Fincher')
+            .and('contain.text', 'Edward Norton')
+            .and('not.contain.text', 'Created by');
         cy.get('.episode-ratings').should('not.exist');
+
+        cy.visit(`${Cypress.expose('APP_HOME_URL')}/tv-shows/1399`);
+        cy.contains('.season-providers', 'Choose a region in').should('be.visible');
 
         cy.visit(`${Cypress.expose('APP_HOME_URL')}/tv-shows/999998`);
         cy.contains('0 seasons').should('be.visible');

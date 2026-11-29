@@ -22,7 +22,7 @@ export default {
     },
     searchById: async (id: number | string): Promise<MovieDetailed> => {
         try {
-            const result = await HTTPClient.get<unknown>(`/movie/${id}`);
+            const result = await HTTPClient.get<unknown>(`/movie/${id}?append_to_response=credits`);
             return validateTMDBResponse<MovieDetailed>(result, movieDetailsSchema);
         } catch (error) {
             console.error('[TMDB API][MOVIES][ERROR] ::: searchById', error);
