@@ -106,6 +106,73 @@ paths:
                     description: Rate limit exceeded; retry after the time in the Retry-After header
                 '500':
                     description: Server error
+    /browse/preferences:
+        get:
+            summary: Return TV genres and providers for local recommendation preferences
+            tags:
+                - Browse
+            parameters:
+                - name: region
+                  in: query
+                  required: false
+                  description: ISO 3166-1 alpha-2 country code; required to return providers
+                  schema:
+                      type: string
+                      pattern: '^[A-Z]{2}$'
+            responses:
+                '200':
+                    description: TV genres and available streaming providers; provider availability is powered by JustWatch
+                '400':
+                    description: Invalid region
+                '502':
+                    description: Catalog provider unavailable or returned invalid preference options
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
+                '500':
+                    description: Server error
+    /browse/top-picks:
+        get:
+            summary: Return current and upcoming TV shows matched to local preferences
+            tags:
+                - Browse
+            parameters:
+                - name: region
+                  in: query
+                  required: false
+                  schema:
+                      type: string
+                      pattern: '^[A-Z]{2}$'
+                - name: genreIds
+                  in: query
+                  required: false
+                  description: Up to 20 TV genre IDs separated by the pipe character
+                  schema:
+                      type: string
+                  example: 18|10765
+                - name: providerIds
+                  in: query
+                  required: false
+                  description: Up to 20 provider IDs separated by the pipe character; requires region
+                  schema:
+                      type: string
+                  example: 8|337
+                - name: timezone
+                  in: query
+                  required: false
+                  description: IANA time zone used for current air-date filtering
+                  schema:
+                      type: string
+            responses:
+                '200':
+                    description: Unique current and upcoming TV shows ordered by popularity
+                '400':
+                    description: Invalid local preference filters
+                '502':
+                    description: Catalog provider unavailable or returned invalid TV data
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
+                '500':
+                    description: Server error
     /movies/{movieId}:
         get:
             summary: Return a movie with director and cast credits

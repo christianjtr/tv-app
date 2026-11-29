@@ -85,6 +85,9 @@ const Header: React.FC = (): React.ReactElement => {
                     <NavLink id="btn_browse" data-testid="btn_browse" to="/browse" className="site-navigation__link">
                         Browse
                     </NavLink>
+                    <NavLink id="btn_my_list" data-testid="btn_my_list" to="/my-list" className="site-navigation__link">
+                        My List
+                    </NavLink>
                     {pathname === '/' && (
                         <>
                             <button

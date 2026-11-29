@@ -30,6 +30,22 @@ const server = createServer((request, response) => {
             { iso_3166_1: 'US', english_name: 'United States', native_name: 'United States' },
         ]);
     }
+    if (pathname === '/3/genre/tv/list') {
+        return send(200, {
+            genres: [
+                { id: 18, name: 'Drama' },
+                { id: 10765, name: 'Sci-Fi & Fantasy' },
+            ],
+        });
+    }
+    if (pathname === '/3/watch/providers/tv') {
+        return send(200, {
+            results: [
+                { provider_id: 8, provider_name: 'Stream Eight', logo_path: '/provider.png', display_priority: 1 },
+                { provider_id: 9, provider_name: 'Rental Service', logo_path: null, display_priority: 2 },
+            ],
+        });
+    }
 
     const trendingMatch = /^\/3\/trending\/(movie|tv)\/(day|week)$/.exec(pathname);
     if (trendingMatch) {

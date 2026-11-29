@@ -1,17 +1,17 @@
-import React from 'react';
-import { useParams, useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useParams, useLocation } from 'react-router-dom';
 import { AllowedTVProgramResource } from '@app-types/TVProgram';
 import { useFetchTVProgram } from '@hooks/useFetchTVProgram';
 import { useBasePathCheckerForDetailedPage } from '@hooks/useSearchQueryParams';
 import EpisodeRatingGrid from './EpisodeRatingGrid';
 import { Loading } from '@layout';
+import { isOnWatchlist, setWatchlistEntry, type WatchlistEntry } from '@services/watchlist';
 import formatReleaseDate from '../../utils/formatReleaseDate';
 import ClockIcon from '@assets/clock.svg';
 import IMDb from '@assets/imdb.svg';
 import './Detail.css';
 
 const Detail: React.FC = (): React.ReactElement => {
-    const navigate = useNavigate();
     const { pathname } = useLocation();
     const { id = '' } = useParams<{ id: string }>();
     const basePath = useBasePathCheckerForDetailedPage(pathname);
@@ -23,6 +23,25 @@ const Detail: React.FC = (): React.ReactElement => {
     const cast = tvProgram?.cast?.slice(0, 6) ?? [];
 
     const isTVShow = basePath === 'tv-shows';
+    const watchlistType: WatchlistEntry['type'] = isTVShow ? 'tv-show' : 'movie';
+    const [isSaved, setIsSaved] = useState(false);
+    const [watchlistError, setWatchlistError] = useState(false);
+
+    useEffect(() => {
+        setIsSaved(tvProgram?.id ? isOnWatchlist({ type: watchlistType, id: tvProgram.id }) : false);
+        setWatchlistError(false);
+    }, [tvProgram?.id, watchlistType]);
+
+    const toggleWatchlist = (): void => {
+        if (!tvProgram?.id) return;
+        const nextSaved = !isSaved;
+        if (setWatchlistEntry({ type: watchlistType, id: tvProgram.id }, nextSaved)) {
+            setIsSaved(nextSaved);
+            setWatchlistError(false);
+        } else {
+            setWatchlistError(true);
+        }
+    };
 
     if (isLoading) return <Loading />;
     if (hasError) return <p role="alert">Could not load this title. Reload the page to try again.</p>;
@@ -33,18 +52,6 @@ const Detail: React.FC = (): React.ReactElement => {
                 className="hero min-h-max text-left detail-container__wrapper bg-transparent"
                 style={{ '--background-image': `url(${tvProgram?.images?.original})` } as React.CSSProperties}
             >
-                <button
-                    id="btn_back"
-                    name="btn_back"
-                    data-testid="btn_back"
-                    onClick={() => navigate(-1)}
-                    className="btn btn-ghost detail-back absolute top-5 left-0"
-                >
-                    <svg className="h-6 w-6 fill-current md:h-8 md:w-8" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-                        <path d="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"></path>
-                    </svg>
-                    Return
-                </button>
                 <div className="hero-content detail-content flex-col lg:flex-row mt-16">
                     <img src={tvProgram?.images?.w500} className="detail-poster" alt={`${title} poster`} />
                     <div className="detail-copy">
@@ -97,6 +104,16 @@ const Detail: React.FC = (): React.ReactElement => {
                                 )}
                             </div>
                         </div>
+                        <button
+                            type="button"
+                            className="detail-watchlist"
+                            data-cy="detail-watchlist"
+                            aria-pressed={isSaved}
+                            onClick={toggleWatchlist}
+                        >
+                            {isSaved ? 'Remove from My List' : 'Add to My List'}
+                        </button>
+                        {watchlistError && <p role="alert">This title could not be saved on this device.</p>}
                         <div className="detail-genres">
                             {tvProgram?.genres?.map(({ id, name }, index) => (
                                 <span className="badge badge-secondary" key={`genre_${index}_${id}`}>

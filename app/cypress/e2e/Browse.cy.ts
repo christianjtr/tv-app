@@ -40,22 +40,48 @@ describe('Browse catalog', () => {
         cy.get('[data-cy="browse-grid"] [data-cy="tv-program-rail-item"]').first().should('have.attr', 'aria-label').and('include', 'Sweet Tooth');
     });
 
-    it('requires and remembers a manually selected region for availability categories', () => {
+    it('suggests the browser-locale region and remembers a manual selection', () => {
+        cy.viewport(390, 844);
         cy.intercept('GET', '**/api/browse/countries').as('countries');
         cy.intercept('GET', '**/api/browse?*').as('browsePage');
-        cy.visit(`${browseURL}?category=streaming&mediaType=movie`);
+        cy.intercept('GET', '**/api/browse/preferences*').as('recommendationOptions');
+        cy.visit(`${browseURL}?category=streaming&mediaType=movie`, {
+            onBeforeLoad(window) {
+                Object.defineProperty(window.navigator, 'language', { configurable: true, value: 'es-CL' });
+            },
+        });
 
         cy.wait('@countries');
-        cy.contains('[role="status"]', 'Choose a country to see availability').should('be.visible');
-        cy.get('[data-cy="browse-region"]').should('be.enabled').select('US');
+        cy.get('[data-cy="browse-region"]').should('be.enabled').and('have.value', 'CL');
         cy.wait('@browsePage');
         cy.get('[data-cy="browse-grid"] [data-cy="tv-program-rail-item"]').should('have.length.greaterThan', 0);
         cy.contains('Availability data by').should('contain.text', 'JustWatch');
+        cy.window()
+            .its('localStorage')
+            .invoke('getItem', 'tv-app.preferences')
+            .then((value) => expect(JSON.parse(value as string).region).to.equal('CL'));
 
+        cy.get('[data-cy="browse-region"]').select('US');
+        cy.wait('@browsePage');
+        cy.get('[data-cy="browse-region"]').should('have.value', 'US');
         cy.get('[data-cy="browse-category-for-rent"]').click();
         cy.wait('@browsePage');
         cy.get('[data-cy="browse-region"]').should('have.value', 'US');
         cy.get('[data-cy="browse-grid"] [data-cy="tv-program-rail-item"]').should('have.length.greaterThan', 0);
+
+        cy.get('.browse-preferences summary').click();
+        cy.wait('@recommendationOptions');
+        cy.contains('.browse-preferences__option', 'Drama').find('input').check();
+        cy.contains('.browse-preferences__option', 'Stream Eight').find('input').check();
+        cy.window().should((window) => {
+            const preferences = JSON.parse(window.localStorage.getItem('tv-app.preferences') ?? '{}');
+            expect(preferences).to.deep.equal({ region: 'US', genreIds: [18], providerIds: [8] });
+        });
+        cy.document()
+            .its('documentElement')
+            .should((documentElement) => {
+                expect(documentElement.scrollWidth, 'Browse width').to.be.at.most(documentElement.clientWidth);
+            });
     });
 
     it('uses the airing window for On TV and the separate day/week Trending control', () => {

@@ -11,7 +11,8 @@ import {
 } from '@tv-app-packages/shared-types';
 import TVProgramItem from '@components/TVProgamItem/TVProgramItem';
 import { getCatalog, getCountries } from '@services/apis/tv-app/browse.api.services';
-import { getUserPreferences, updateUserPreferences } from '@services/userPreferences';
+import { getBrowserRegion, getUserPreferences, updateUserPreferences } from '@services/userPreferences';
+import BrowsePreferences from './BrowsePreferences';
 import './Browse.css';
 
 const categories: { value: BrowseCategory; label: string }[] = [
@@ -48,14 +49,14 @@ export default function Browse(): React.ReactElement {
     const page = parsePage(searchParams.get('page'));
     const timeWindow: TimeWindow = timeWindows.find((window) => window === searchParams.get('timeWindow')) ?? 'day';
     const needsRegion = regionalCategories.includes(category);
-    const showRegionSelector = needsRegion || category === 'upcoming';
-    const [region, setRegion] = useState(() => getUserPreferences().region ?? '');
+    const [region, setRegion] = useState(() => getUserPreferences().region ?? getBrowserRegion() ?? '');
     const [countries, setCountries] = useState<BrowseCountry[]>([]);
     const [countriesLoaded, setCountriesLoaded] = useState(false);
     const [countriesError, setCountriesError] = useState(false);
     const [catalog, setCatalog] = useState<CatalogPage<Movie | TVShow>>();
     const [isLoading, setIsLoading] = useState(false);
     const [hasError, setHasError] = useState(false);
+    const [regionStorageError, setRegionStorageError] = useState(false);
     const timezone = category === 'on-tv' ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
 
     const updateBrowseUrl = (updates: Record<string, string | undefined>): void => {
@@ -69,7 +70,7 @@ export default function Browse(): React.ReactElement {
     };
 
     useEffect(() => {
-        if (!showRegionSelector || countriesLoaded) return;
+        if (countriesLoaded) return;
 
         const controller = new AbortController();
         setCountriesError(false);
@@ -85,7 +86,17 @@ export default function Browse(): React.ReactElement {
             });
 
         return () => controller.abort();
-    }, [countriesLoaded, showRegionSelector]);
+    }, [countriesLoaded]);
+
+    useEffect(() => {
+        if (!countriesLoaded) return;
+        if (region && countries.some(({ code }) => code === region)) {
+            if (getUserPreferences().region !== region) setRegionStorageError(!updateUserPreferences({ region }));
+        } else if (region) {
+            setRegion('');
+            setRegionStorageError(!updateUserPreferences({ region: undefined }));
+        }
+    }, [countries, countriesLoaded, region]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -140,7 +151,7 @@ export default function Browse(): React.ReactElement {
 
     const handleRegionChange = (value: string): void => {
         setRegion(value);
-        updateUserPreferences({ region: value || undefined });
+        setRegionStorageError(!updateUserPreferences({ region: value || undefined }));
         updateBrowseUrl({ page: '1' });
     };
 
@@ -187,9 +198,13 @@ export default function Browse(): React.ReactElement {
                         </button>
                     </div>
                 )}
-                {showRegionSelector && (
-                    <label className="browse-region">
-                        <span>Region</span>
+                <label className="browse-region">
+                    <span>Availability region</span>
+                    <span className="browse-region__select">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" />
+                        </svg>
                         <select
                             aria-label="Availability region"
                             data-cy="browse-region"
@@ -197,16 +212,20 @@ export default function Browse(): React.ReactElement {
                             disabled={!countriesLoaded}
                             onChange={(event) => handleRegionChange(event.currentTarget.value)}
                         >
-                            <option value="">{needsRegion ? 'Choose a country' : 'All regions'}</option>
+                            <option value="">Choose a country</option>
                             {countries.map(({ code, name }) => (
                                 <option key={code} value={code}>
                                     {name}
                                 </option>
                             ))}
                         </select>
-                    </label>
-                )}
+                    </span>
+                    <span className="browse-region__hint">Suggested by your browser’s region setting. You can change it anytime.</span>
+                </label>
             </div>
+            {regionStorageError && <p role="alert">Your region could not be saved on this device.</p>}
+
+            <BrowsePreferences region={region} />
 
             <section className="browse-results" aria-labelledby="browse-results-title">
                 <div className="browse-results__heading">

@@ -18,7 +18,9 @@ const RAIL_OPTIONS = {
 };
 
 export interface TVProgramRailProps {
+    id?: string;
     title: string;
+    description?: string;
     tvPrograms: TVProgram[];
     tvProgramType: TVProgramType;
     isLoading?: boolean;
@@ -26,7 +28,7 @@ export interface TVProgramRailProps {
 }
 
 const TVProgramRail: React.FC<TVProgramRailProps> = (props: TVProgramRailProps): React.ReactElement => {
-    const { title, tvPrograms, tvProgramType, isLoading = false, hasError = false } = props;
+    const { id, title, description, tvPrograms, tvProgramType, isLoading = false, hasError = false } = props;
     const navigate = useNavigate();
     const [viewportRef, emblaApi] = useEmblaCarousel(RAIL_OPTIONS);
 
@@ -47,13 +49,14 @@ const TVProgramRail: React.FC<TVProgramRailProps> = (props: TVProgramRailProps):
 
     return (
         <section
-            id={tvProgramType === 'movie' ? 'movies' : 'tv-shows'}
+            id={id ?? (tvProgramType === 'movie' ? 'movies' : 'tv-shows')}
             className="program-rail"
             data-element="tv-program-rail"
             data-cy="tv-program-rail"
             aria-label={title}
         >
             <h2 className="program-rail__heading">{title}</h2>
+            {description && <p className="program-rail__description">{description}</p>}
             {hasError && <p role="alert">Could not load {title.toLowerCase()}. Reload the page to try again.</p>}
             {!hasError && tvPrograms.length === 0 && !isLoading && <NotFound title="Ups, nothing here..." />}
             <div className="program-rail__viewport" ref={viewportRef}>

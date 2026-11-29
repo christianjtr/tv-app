@@ -11,6 +11,13 @@
     margin-bottom: 0.9rem;
 }
 
+.program-rail__description {
+    color: #c0bdce;
+    font-size: 0.9rem;
+    margin: -0.45rem 0 0.75rem;
+    max-width: 60ch;
+}
+
 .program-rail__viewport {
     overflow: hidden;
     padding: 0.5rem;

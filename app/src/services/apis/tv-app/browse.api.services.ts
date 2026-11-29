@@ -1,5 +1,5 @@
 import { stringify } from 'qs';
-import { BrowseCountry, BrowseQuery, CatalogPage, Movie, TVShow } from '@tv-app-packages/shared-types';
+import { BrowseCountry, BrowsePreferenceOptions, BrowseQuery, CatalogPage, Movie, TopPicksQuery, TVShow } from '@tv-app-packages/shared-types';
 import { tvAppApi } from './tv-app.config';
 import requestJson from './requestJson';
 
@@ -31,4 +31,21 @@ export const getCountries = async (signal?: AbortSignal): Promise<BrowseCountry[
     if (isAPIMocked) return (await apiMock).countriesMock;
 
     return requestJson<BrowseCountry[]>(`${baseURL}/browse/countries`, signal);
+};
+
+export const getPreferenceOptions = async (region?: string, signal?: AbortSignal): Promise<BrowsePreferenceOptions> => {
+    if (isAPIMocked) return (await apiMock).preferenceOptionsMock as BrowsePreferenceOptions;
+    const query = region ? `?${stringify({ region })}` : '';
+    return requestJson<BrowsePreferenceOptions>(`${baseURL}/browse/preferences${query}`, signal);
+};
+
+export const getTopPicks = async (query: TopPicksQuery, signal?: AbortSignal): Promise<TVShow[]> => {
+    if (isAPIMocked) return (await apiMock).topPicksMock as unknown as TVShow[];
+    const queryString = stringify({
+        region: query.region,
+        genreIds: query.genreIds?.join('|'),
+        providerIds: query.providerIds?.join('|'),
+        timezone: query.timezone,
+    });
+    return requestJson<TVShow[]>(`${baseURL}/browse/top-picks${queryString ? `?${queryString}` : ''}`, signal);
 };

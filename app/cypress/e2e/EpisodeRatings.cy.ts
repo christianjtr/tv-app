@@ -166,6 +166,7 @@ describe('Episode ratings', () => {
     it('does not offer an episode grid for movies or series without seasons', () => {
         cy.visit(`${Cypress.expose('APP_HOME_URL')}/movies/550`);
         cy.get('h1').should('not.be.empty');
+        cy.get('[data-testid="btn_back"]').should('not.exist');
         cy.get('.detail-score').should('contain.text', '/ 10');
         cy.get('[data-cy="detail-credits"]')
             .should('contain.text', 'David Fincher')
@@ -174,6 +175,7 @@ describe('Episode ratings', () => {
         cy.get('.episode-ratings').should('not.exist');
 
         cy.visit(`${Cypress.expose('APP_HOME_URL')}/tv-shows/1399`);
+        cy.get('[data-testid="btn_back"]').should('not.exist');
         cy.contains('.season-providers', 'Choose a region in').should('be.visible');
 
         cy.visit(`${Cypress.expose('APP_HOME_URL')}/tv-shows/999998`);

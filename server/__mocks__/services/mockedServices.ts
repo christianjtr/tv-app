@@ -38,6 +38,11 @@ tmdbAPIMock.services = {
             return Promise.resolve({ page: 1, totalPages: 1, totalResults: results.length, results });
         }),
         getCountries: jest.fn().mockResolvedValue([{ code: 'US', name: 'United States' }]),
+        getPreferenceOptions: jest.fn().mockResolvedValue({
+            genres: [{ id: 18, name: 'Drama' }],
+            providers: [{ id: 8, name: 'Stream Eight', logo: 'https://example.org/provider.png' }],
+        }),
+        getTopPicks: jest.fn().mockResolvedValue(TVShows.results),
     },
 };
 
