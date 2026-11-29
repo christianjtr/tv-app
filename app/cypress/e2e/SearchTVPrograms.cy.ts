@@ -5,6 +5,36 @@ import { stringify } from 'qs';
 describe('Global search', () => {
     const query = '__SOME__TV__PROGRAM__';
 
+    const stubSearchResults = (): void => {
+        cy.intercept('GET', '**/api/movies/search*', { body: { page: 1, results: [] } });
+        cy.intercept('GET', '**/api/tv-shows/search*', (request) => {
+            const results =
+                request.query.query === '__NO_MATCH__'
+                    ? []
+                    : [
+                          {
+                              id: 1399,
+                              name: 'Game of Thrones',
+                              description: '',
+                              firstAirDate: '2011-04-17',
+                              rating: 8.5,
+                              images: {
+                                  original: '',
+                                  w185: 'https://example.org/game-of-thrones.jpg',
+                                  w300: 'https://example.org/game-of-thrones.jpg',
+                                  w500: 'https://example.org/game-of-thrones.jpg',
+                              },
+                          },
+                      ];
+            request.reply({ body: { page: 1, results } });
+        });
+    };
+
+    beforeEach(() => {
+        cy.intercept('GET', '**/api/movies/trending*', { body: { page: 1, results: [] } });
+        cy.intercept('GET', '**/api/tv-shows/trending*', { body: { page: 1, results: [] } });
+    });
+
     it('opens from the header, searches, and keeps results tied to the query URL', () => {
         cy.visit(Cypress.expose('APP_HOME_URL'));
         cy.get('[data-testid="btn_search"]').click().should('have.attr', 'aria-expanded', 'true');
@@ -37,6 +67,7 @@ describe('Global search', () => {
     it('restores a deep link redirected by GitHub Pages', () => {
         const appHomeURL = Cypress.expose('APP_HOME_URL');
         const route = `/search?query=${query}`;
+        stubSearchResults();
 
         cy.visit(`${appHomeURL}/?__spa_route=${encodeURIComponent(route)}`);
 
@@ -74,6 +105,7 @@ describe('Global search', () => {
 
     it('should search a tv program correctly and navigate to program detail', () => {
         const urlPattern = Cypress.expose('APP_DETAIL_URL_REGEX_PATTERN');
+        stubSearchResults();
 
         cy.visit(Cypress.expose('APP_HOME_URL'));
         cy.get('[data-testid="btn_search"]').click();
@@ -101,28 +133,7 @@ describe('Global search', () => {
     });
 
     it('follows search query changes from browser history and rejects unmatched queries', () => {
-        cy.intercept('GET', '**/api/movies/search*', { body: { page: 1, results: [] } });
-        cy.intercept('GET', '**/api/tv-shows/search*', (request) => {
-            const results =
-                request.query.query === '__NO_MATCH__'
-                    ? []
-                    : [
-                          {
-                              id: 1399,
-                              name: 'Game of Thrones',
-                              description: '',
-                              firstAirDate: '2011-04-17',
-                              rating: 8.5,
-                              images: {
-                                  original: '',
-                                  w185: 'https://example.org/game-of-thrones.jpg',
-                                  w300: 'https://example.org/game-of-thrones.jpg',
-                                  w500: 'https://example.org/game-of-thrones.jpg',
-                              },
-                          },
-                      ];
-            request.reply({ body: { page: 1, results } });
-        });
+        stubSearchResults();
 
         cy.visit(Cypress.expose('APP_HOME_URL'));
         cy.get('[data-testid="btn_search"]').click();
