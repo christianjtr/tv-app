@@ -217,12 +217,13 @@ The production frontend is a static Vite build published to the `demo` branch fo
 ##### GitHub Actions
 
 - Pull requests to `main` run actionlint, client/server lint and builds, unit tests, and Cypress in Chrome.
-- Relevant code pushes to `main` publish the frontend to `demo` and push the backend image to Docker Hub.
+- Relevant code pushes to `main` publish the frontend to `demo`, push the backend image to Docker Hub, and trigger a Render deploy for that exact SHA-tagged image.
 - Docker Hub credentials are provided through repository secrets.
+- Set the `RENDER_DEPLOY_HOOK_URL` repository secret to the backend service's deploy hook URL in Render. Image-backed Render services do not redeploy automatically when a registry tag is pushed.
 
 ##### Render
 
-Render hosts the production API from the backend image published by GitHub Actions. The frontend demo is a static GitHub Pages site.
+Render hosts the production API from the backend image published by GitHub Actions. The frontend demo is a static GitHub Pages site. Each successful main-branch workflow push triggers Render with the matching commit-SHA image tag.
 
 ![](./samples/render.png)
 
