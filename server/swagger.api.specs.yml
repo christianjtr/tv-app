@@ -7,6 +7,105 @@ servers:
     - url: http://localhost:3001/api
       description: Development environment
 paths:
+    /browse:
+        get:
+            summary: Return one paginated Browse category for movies or TV shows
+            tags:
+                - Browse
+            parameters:
+                - name: category
+                  in: query
+                  required: true
+                  schema:
+                      type: string
+                      enum: [popular, streaming, on-tv, for-rent, in-theatres, upcoming, trending]
+                - name: mediaType
+                  in: query
+                  required: true
+                  schema:
+                      type: string
+                      enum: [movie, tv-show]
+                - name: page
+                  in: query
+                  required: false
+                  schema:
+                      type: integer
+                      minimum: 1
+                      default: 1
+                - name: region
+                  in: query
+                  required: false
+                  description: Required for streaming, for-rent, and in-theatres; ISO 3166-1 alpha-2 country code.
+                  schema:
+                      type: string
+                      pattern: '^[A-Z]{2}$'
+                - name: timeWindow
+                  in: query
+                  required: false
+                  description: Required for trending.
+                  schema:
+                      type: string
+                      enum: [day, week]
+                - name: timezone
+                  in: query
+                  required: false
+                  description: IANA time zone for On TV date filtering.
+                  schema:
+                      type: string
+            responses:
+                '200':
+                    description: A paginated catalog page; results contain normalized movie or TV show items.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required: [page, totalPages, totalResults, results]
+                                properties:
+                                    page:
+                                        type: integer
+                                    totalPages:
+                                        type: integer
+                                    totalResults:
+                                        type: integer
+                                    results:
+                                        type: array
+                                        items:
+                                            type: object
+                '400':
+                    description: Invalid category, media type, page, region, or category-specific parameters
+                '502':
+                    description: Catalog provider unavailable or returned invalid catalog data
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
+                '500':
+                    description: Server error
+    /browse/countries:
+        get:
+            summary: Return country options supported by TMDB
+            tags:
+                - Browse
+            responses:
+                '200':
+                    description: Country codes and English names for the manual region selector
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    type: object
+                                    required: [code, name]
+                                    properties:
+                                        code:
+                                            type: string
+                                            pattern: '^[A-Z]{2}$'
+                                        name:
+                                            type: string
+                '502':
+                    description: Catalog provider unavailable or returned invalid country data
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
+                '500':
+                    description: Server error
     /movies/{movieId}:
         get:
             summary: Return a movie by its Id

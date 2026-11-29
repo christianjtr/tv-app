@@ -169,7 +169,17 @@
 
     .site-navigation__link {
         gap: 0.4rem;
-        padding-inline: 0.8rem;
+        padding-inline: 0.55rem;
+        font-size: 0.85rem;
+    }
+
+    .site-navigation {
+        gap: 0.1rem;
+        padding: 0.2rem;
+    }
+
+    .site-search__trigger span {
+        display: none;
     }
 
     .site-header--search-open .site-brand {
@@ -193,6 +203,12 @@
     .site-header--search-open .site-search {
         flex: 1;
         width: auto;
+    }
+}
+
+@media (max-width: 360px) {
+    .site-brand span {
+        display: none;
     }
 }
 

@@ -46,6 +46,8 @@ describe('Home view page navigation', () => {
 
         cy.get('[data-testid="btn_home"]').focus();
         cy.press('ArrowRight');
+        cy.focused().should('have.attr', 'data-testid', 'btn_browse');
+        cy.press('ArrowRight');
         cy.focused().should('have.attr', 'data-testid', 'btn_movies');
         cy.press('ArrowRight');
         cy.focused().should('have.attr', 'data-testid', 'btn_tv_shows');

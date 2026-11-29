@@ -1,0 +1,237 @@
+.browse-page {
+    margin: 0 auto;
+    max-width: 80rem;
+    padding: clamp(2rem, 4vw, 3.5rem) clamp(1rem, 3vw, 2.5rem) 4rem;
+}
+
+.browse-page > h1 {
+    color: #f7f5fb;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+}
+
+.browse-categories {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.35rem 0.15rem 0.75rem;
+    scrollbar-width: thin;
+}
+
+.browse-categories__button,
+.browse-control-group button,
+.browse-pagination button {
+    align-items: center;
+    background: #17161e;
+    border: 1px solid #363949;
+    border-radius: 999px;
+    color: #c0bdce;
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font: inherit;
+    font-weight: 600;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    white-space: nowrap;
+}
+
+.browse-categories__button[aria-pressed='true'],
+.browse-control-group button[aria-pressed='true'] {
+    background: #7042e8;
+    border-color: #7042e8;
+    color: #fff;
+}
+
+.browse-page button:focus-visible,
+.browse-page select:focus-visible,
+.browse-page a:focus-visible {
+    outline: 3px solid #f472b6;
+    outline-offset: 3px;
+}
+
+.browse-controls {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    justify-content: space-between;
+    margin-top: 1.25rem;
+}
+
+.browse-control-group {
+    align-items: center;
+    background: #111018;
+    border: 1px solid #363949;
+    border-radius: 999px;
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+}
+
+.browse-control-group button {
+    background: transparent;
+    border: 0;
+    min-height: 2.35rem;
+    padding: 0.45rem 0.85rem;
+}
+
+.browse-region {
+    align-items: center;
+    color: #c0bdce;
+    display: inline-flex;
+    gap: 0.65rem;
+}
+
+.browse-region select {
+    background: #151720;
+    border: 1px solid #363949;
+    border-radius: 0.65rem;
+    color: #f7f5fb;
+    font: inherit;
+    min-height: 2.75rem;
+    max-width: min(18rem, 58vw);
+    padding: 0.45rem 0.75rem;
+}
+
+.browse-results {
+    margin-top: 2rem;
+}
+
+.browse-results__heading {
+    align-items: flex-end;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.browse-results__heading h2 {
+    color: #f3f1f7;
+    font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.browse-results__heading p,
+.browse-attribution {
+    color: #c0bdce;
+    font-size: 0.9rem;
+    margin-top: 0.35rem;
+}
+
+.browse-results__count {
+    color: #c4b5fd;
+    flex: 0 0 auto;
+    font-size: 0.85rem;
+}
+
+.browse-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.25rem;
+}
+
+.browse-grid .tv-program-item {
+    width: 100%;
+}
+
+.browse-attribution {
+    margin-top: 0.75rem;
+}
+
+.browse-attribution a {
+    color: #f7a8d4;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.browse-state {
+    align-items: center;
+    color: #c0bdce;
+    display: flex;
+    min-height: 8rem;
+}
+
+.browse-state--error {
+    color: #fda4af;
+}
+
+.browse-pagination {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.browse-pagination span {
+    color: #c0bdce;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.browse-pagination button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+@media (min-width: 640px) {
+    .browse-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 768px) {
+    .browse-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .browse-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .browse-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .browse-controls {
+        align-items: stretch;
+    }
+
+    .browse-region {
+        align-items: flex-start;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .browse-region select {
+        max-width: none;
+        width: 100%;
+    }
+
+    .browse-pagination {
+        gap: 0.6rem;
+        justify-content: space-between;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .browse-page *,
+    .browse-page *::before,
+    .browse-page *::after {
+        scroll-behavior: auto;
+        transition-duration: 0s;
+    }
+}

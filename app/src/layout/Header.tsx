@@ -82,6 +82,9 @@ const Header: React.FC = (): React.ReactElement => {
                         </svg>
                         <span>Home</span>
                     </NavLink>
+                    <NavLink id="btn_browse" data-testid="btn_browse" to="/browse" className="site-navigation__link">
+                        Browse
+                    </NavLink>
                     {pathname === '/' && (
                         <>
                             <button

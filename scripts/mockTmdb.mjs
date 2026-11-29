@@ -6,6 +6,12 @@ const movies = fixture('trendingMovies.json');
 const tvShows = fixture('trendingTVShows.json');
 const movieDetailed = fixture('movieDetailed.json');
 const tvShowDetailed = fixture('tvShowDetailed.json');
+const catalogPage = (source, page = 1) => ({
+    page,
+    total_pages: 3,
+    total_results: source.results.length * 3,
+    results: source.results,
+});
 
 const server = createServer((request, response) => {
     const { pathname, searchParams } = new URL(request.url ?? '/', 'http://localhost');
@@ -15,8 +21,35 @@ const server = createServer((request, response) => {
     };
 
     if (pathname === '/health') return send(200, { ok: true });
-    if (pathname === '/3/trending/movie/day') return send(200, movies);
-    if (pathname === '/3/trending/tv/day') return send(200, tvShows);
+    if (pathname === '/3/configuration/countries') {
+        return send(200, [
+            { iso_3166_1: 'CA', english_name: 'Canada', native_name: 'Canada' },
+            { iso_3166_1: 'CL', english_name: 'Chile', native_name: 'Chile' },
+            { iso_3166_1: 'ES', english_name: 'Spain', native_name: 'España' },
+            { iso_3166_1: 'GB', english_name: 'United Kingdom', native_name: 'United Kingdom' },
+            { iso_3166_1: 'US', english_name: 'United States', native_name: 'United States' },
+        ]);
+    }
+
+    const trendingMatch = /^\/3\/trending\/(movie|tv)\/(day|week)$/.exec(pathname);
+    if (trendingMatch) {
+        const source = trendingMatch[1] === 'movie' ? movies : tvShows;
+        return send(200, catalogPage(source, Number(searchParams.get('page') ?? 1)));
+    }
+
+    if (
+        pathname === '/3/movie/popular' ||
+        pathname === '/3/movie/now_playing' ||
+        pathname === '/3/movie/upcoming' ||
+        pathname === '/3/discover/movie'
+    ) {
+        return send(200, catalogPage(movies, Number(searchParams.get('page') ?? 1)));
+    }
+
+    if (pathname === '/3/tv/popular' || pathname === '/3/tv/on_the_air' || pathname === '/3/discover/tv') {
+        return send(200, catalogPage(tvShows, Number(searchParams.get('page') ?? 1)));
+    }
+
     if (pathname === '/3/search/movie') {
         if (searchParams.get('query') === '__API_ERROR__') return send(503, { status_message: 'Unavailable' });
         return send(200, { page: 1, results: [], total_pages: 1, total_results: 0 });

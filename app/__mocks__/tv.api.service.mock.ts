@@ -6,6 +6,13 @@ import episodeRatings from '../__fixtures__/episodeRatings.json';
 import type { EpisodeRating } from '@tv-app-packages/shared-types';
 
 const episodeRatingsMock: Record<number, EpisodeRating[]> = episodeRatings;
+const countriesMock = [
+    { code: 'CA', name: 'Canada' },
+    { code: 'CL', name: 'Chile' },
+    { code: 'ES', name: 'Spain' },
+    { code: 'GB', name: 'United Kingdom' },
+    { code: 'US', name: 'United States' },
+];
 
 export default {
     movieMock,
@@ -13,4 +20,5 @@ export default {
     tvshowMock,
     tvshowsMock,
     episodeRatingsMock,
+    countriesMock,
 };

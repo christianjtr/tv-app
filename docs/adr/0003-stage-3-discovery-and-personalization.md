@@ -26,14 +26,16 @@ Browse has one category selection at a time. Load that category on demand rather
 | Category | Content and source |
 |---|---|
 | **What's Popular** | Separate movie and TV lists from TMDB `/3/movie/popular` and `/3/tv/popular`. |
-| **Streaming** | Movies and TV available in the selected region through subscription, free, or ad-supported offers (`flatrate`, `free`, `ads`). Use TMDB Discover with `watch_region` and monetization filters. |
+| **Streaming** | Movies and TV available in the selected region through subscription, free, or ad-supported offers (`flatrate`, `free`, `ads`). Use TMDB Discover with `watch_region` and monetization filters; display JustWatch attribution with availability results. |
 | **On TV** | TV shows airing during the next seven days, from `/3/tv/on_the_air`; pass a timezone where supported. |
-| **For Rent** | Movies and TV available to rent in the selected region (`rent`), through TMDB Discover. |
+| **For Rent** | Movies and TV available to rent in the selected region (`rent`), through TMDB Discover; display JustWatch attribution with availability results. |
 | **In Theatres** | Movies currently in theatres for the selected region, from `/3/movie/now_playing`. |
 | **Upcoming** | Upcoming movie releases remain distinct from movies already in theatres. |
 | **Trending** | Separate from general popularity. Keep movie and TV trends with a **Today / This Week** time-window control, using the existing trending endpoints. |
 
-The manual country selection is stored locally on the device. `In Theatres`, `Streaming`, and `For Rent` must make the selected region visible. The Browse implementation includes its API routes, query validation, caching, shared response types, pagination, UI, and tests in one scope.
+The manual country selection is populated from TMDB's supported country list and stored locally on the device. `In Theatres`, `Streaming`, and `For Rent` must make the selected region visible. The Browse implementation includes its API routes, query validation, caching, shared response types, pagination, UI, and tests in one scope.
+
+The app API exposes Browse through `GET /api/browse` with `category`, `mediaType`, and `page` query parameters. Region is required for regional availability categories; `timeWindow` is required for Trending; `timezone` is used by On TV. The response includes `page`, `totalPages`, `totalResults`, and normalized results. `GET /api/browse/countries` supplies the manual selector.
 
 ### Title details
 
@@ -48,7 +50,7 @@ The manual country selection is stored locally on the device. `In Theatres`, `St
 ### Local preferences, My List, and Top Picks
 
 - No account or server-side profile is introduced. Preferences are local to the browser/device and do not sync across devices.
-- Store the manual region and selected genre/provider IDs under `tv-app.preferences` in localStorage. Store My List under `tv-app.watchlist` as `{ type: "movie" | "tv-show", id: number }[]`; validate entries when reading and ignore malformed records.
+- Store the manual region, selected genre IDs, and selected provider IDs as `region`, `genreIds`, and `providerIds` under `tv-app.preferences` in localStorage. Store My List under `tv-app.watchlist` as `{ type: "movie" | "tv-show", id: number }[]`; validate entries when reading and ignore malformed records.
 - My List supports both movies and TV shows, distinguished by media type and TMDB ID. It represents intent to watch, not watch history.
 - Use the list and selected genres/providers as positive signals for a later **Top Picks** rail of current or upcoming TV shows; exclude titles already in My List.
 - Provide a useful general-catalog fallback when preferences are empty. Do not claim cross-device personalization.
@@ -64,12 +66,14 @@ Interactive elements remain native links, buttons, and form controls. Provide vi
 ## Evidence and open verification
 
 - TMDB's current v3 documentation describes the Browse sources above: `/3/movie/popular`, `/3/tv/popular`, `/3/tv/on_the_air`, `/3/movie/now_playing`, `/3/discover/movie`, `/3/discover/tv`, and `/3/trending/{movie|tv}/{day|week}`. Discover supports `watch_region`, `with_watch_providers`, and monetization types `flatrate`, `free`, `ads`, `rent`, and `buy`.
+- TMDB provides upcoming movies at `/3/movie/upcoming` and supported country names/codes at `/3/configuration/countries`.
+- TMDB's watch-provider data is powered by JustWatch and requires visible JustWatch attribution wherever the availability data is shown: [movie providers](https://developer.themoviedb.org/reference/movie-watch-providers), [TV providers](https://developer.themoviedb.org/reference/tv-series-watch-providers).
 - TMDB documents season-specific TV watch providers at `/3/tv/{series_id}/season/{season_number}/watch/providers`, with results by country, provider names/logos, and a TMDB link. The selected season and region therefore determine the provider display.
 - TMDB documents movie credits at `/3/movie/{movie_id}/credits`, aggregate series credits at `/3/tv/{series_id}/aggregate_credits`, and TV series creators in `/3/tv/{series_id}`. Detail endpoints support `append_to_response`; validate appended data before mapping it into shared types.
 - The app currently requests `/tv/{id}/season/{seasonNumber}` for episode ratings, maps `vote_average` only when `vote_count > 0`, and has an integration test for this route and mapping: [TMDB TV service](../../server/src/apis/tmdb/services/tvshow.services.ts), [integration test](../../server/__tests__/integration/tvshow.e2e.spec.ts), [rating-grid E2E](../../app/cypress/e2e/EpisodeRatings.cy.ts).
 - **Episode-rating source is not yet empirically confirmed against TMDB's website.** Official season-details and individual-episode documentation both list `vote_average` and `vote_count`; their example payloads for the same Game of Thrones episode differ (8.1/396 versus 7.8/286), likely because the examples were captured at different times. This is not evidence that either endpoint is wrong. Before changing the rating source, compare the same episode's current TMDB page with both API responses, record the timestamp and vote counts, and add a regression for the confirmed behavior. A planning-time Render TV API request returned 503 and direct TMDB page fetching returned 403, so this comparison remains open.
 
-References: [TMDB API v3 OpenAPI](https://developer.themoviedb.org/openapi/tmdb-api.json), [TV season details](https://developer.themoviedb.org/reference/tv-season-details), [TV episode details](https://developer.themoviedb.org/reference/tv-episode-details), [append to response](https://developer.themoviedb.org/docs/append-to-response).
+References: [TMDB API v3 OpenAPI](https://developer.themoviedb.org/openapi/tmdb-api.json), [country list](https://developer.themoviedb.org/reference/configuration-countries), [movie upcoming](https://developer.themoviedb.org/reference/movie-upcoming-list), [movie watch providers](https://developer.themoviedb.org/reference/movie-watch-providers), [TV season details](https://developer.themoviedb.org/reference/tv-season-details), [TV episode details](https://developer.themoviedb.org/reference/tv-episode-details), [append to response](https://developer.themoviedb.org/docs/append-to-response).
 
 ## Implementation sequence
 
