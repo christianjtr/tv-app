@@ -3,6 +3,7 @@ import TVProgramRail from '@components/TVProgramRail';
 import { SliderImage } from '@layout';
 import { useFetchTrendingMovies } from '@hooks/useFetchMovies';
 import { useFetchTrendingTVShows } from '@hooks/useFetchTVShows';
+import useFetchTopPicks from '@hooks/useFetchTopPicks';
 import { TVProgram, TVProgramType } from '@app-types/TVProgram';
 import './Home.css';
 
@@ -17,6 +18,7 @@ export type TVProgramRail = {
 const Home: React.FC = (): React.ReactElement => {
     const { movies, isLoading: isLoadingMovies, hasError: hasMoviesError } = useFetchTrendingMovies();
     const { tvShows, isLoading: isLoadingTVShows, hasError: hasTVShowsError } = useFetchTrendingTVShows();
+    const { tvShows: topPicks, hasTastePreferences, isLoading: isLoadingTopPicks, hasError: hasTopPicksError } = useFetchTopPicks();
 
     const tvProgramRails: TVProgramRail[] = [
         { title: 'Trending movies', source: movies, isLoading: isLoadingMovies, hasError: hasMoviesError, tvProgramType: 'movie' },
@@ -40,6 +42,19 @@ const Home: React.FC = (): React.ReactElement => {
             <SliderImage imageSources={images} />
             <div className="home-page__catalog">
                 <h1 className="home-page__heading">Popular right now</h1>
+                <TVProgramRail
+                    id="top-picks"
+                    title="Top Picks"
+                    description={
+                        hasTastePreferences
+                            ? 'Based on genres and streaming services saved on this device; titles in My List are left out.'
+                            : 'A general selection of current and upcoming shows. Choose preferences in Browse to tune these picks.'
+                    }
+                    tvPrograms={topPicks}
+                    isLoading={isLoadingTopPicks}
+                    hasError={hasTopPicksError}
+                    tvProgramType="tv-show"
+                />
                 {tvProgramRails.map(({ title, source, isLoading, hasError, tvProgramType }, index) => (
                     <TVProgramRail
                         title={title}

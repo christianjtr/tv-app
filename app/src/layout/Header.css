@@ -196,6 +196,10 @@
         min-width: 0;
     }
 
+    .site-header--search-open .site-navigation > :not(.site-search-control) {
+        display: none;
+    }
+
     .site-header--search-open .site-navigation {
         justify-content: flex-end;
     }

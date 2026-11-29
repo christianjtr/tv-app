@@ -1,11 +1,17 @@
 import { Request, Response, NextFunction } from 'express';
 import HTTPStatus from 'http-status';
 import Joi from 'joi';
-import { BrowseCategoryOptions, BrowseMediaTypeOptions, BrowseQuery, TimeWindowOptions } from '@tv-app-packages/shared-types';
+import { BrowseCategoryOptions, BrowseMediaTypeOptions, BrowseQuery, TimeWindowOptions, TopPicksQuery } from '@tv-app-packages/shared-types';
 import { BrowseServices } from '@services';
 
 const regionCategories = ['streaming', 'for-rent', 'in-theatres'] as const;
 const regionOptionalCategories = ['upcoming'] as const;
+const idsQuerySchema = Joi.string()
+    .pattern(/^[1-9]\d*(\|[1-9]\d*){0,19}$/)
+    .custom((value: string, helpers) => {
+        const ids = value.split('|').map(Number);
+        return ids.every(Number.isSafeInteger) ? ids : helpers.error('any.invalid');
+    });
 
 export async function checkCatalogQuery(request: Request, _: Response, next: NextFunction): Promise<void> {
     try {
@@ -58,6 +64,51 @@ export async function getCountries(_: Request, response: Response, next: NextFun
     try {
         const countries = await BrowseServices.getCountries();
         response.status(HTTPStatus.OK).json(countries);
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function checkPreferenceOptionsQuery(request: Request, _: Response, next: NextFunction): Promise<void> {
+    try {
+        const { region } = await Joi.object({
+            region: Joi.string().pattern(/^[A-Z]{2}$/),
+        }).validateAsync(request.query);
+        request.safeFields = { ...(request.safeFields || {}), region };
+        next();
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function getPreferenceOptions(request: Request, response: Response, next: NextFunction): Promise<void> {
+    try {
+        const { region } = request.safeFields as { region?: string };
+        response.status(HTTPStatus.OK).json(await BrowseServices.getPreferenceOptions(region));
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function checkTopPicksQuery(request: Request, _: Response, next: NextFunction): Promise<void> {
+    try {
+        const querySchema = Joi.object({
+            region: Joi.string().pattern(/^[A-Z]{2}$/),
+            genreIds: idsQuerySchema,
+            providerIds: idsQuerySchema,
+            timezone: Joi.string().max(100),
+        }).custom((value, helpers) => (value.providerIds?.length && !value.region ? helpers.error('any.required') : value));
+        const query = await querySchema.validateAsync(request.query);
+        request.safeFields = { ...(request.safeFields || {}), ...query };
+        next();
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function getTopPicks(request: Request, response: Response, next: NextFunction): Promise<void> {
+    try {
+        response.status(HTTPStatus.OK).json(await BrowseServices.getTopPicks(request.safeFields as TopPicksQuery));
     } catch (error) {
         next(error);
     }

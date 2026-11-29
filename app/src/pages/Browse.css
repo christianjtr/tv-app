@@ -81,21 +81,67 @@
 }
 
 .browse-region {
-    align-items: center;
+    align-items: flex-start;
     color: #c0bdce;
-    display: inline-flex;
-    gap: 0.65rem;
+    display: grid;
+    gap: 0.4rem;
 }
 
-.browse-region select {
+.browse-region__hint {
+    color: #aaa6b5;
+    font-size: 0.78rem;
+    max-width: 32ch;
+}
+
+.browse-region__select {
+    align-items: center;
     background: #151720;
-    border: 1px solid #363949;
-    border-radius: 0.65rem;
+    border: 1px solid #504a5e;
+    border-radius: 0.75rem;
     color: #f7f5fb;
+    display: inline-flex;
+    min-height: 2.75rem;
+    position: relative;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.browse-region__select:focus-within {
+    background: #1c1a27;
+    border-color: #f7a8d4;
+}
+
+.browse-region__select svg {
+    color: #f7a8d4;
+    height: 1rem;
+    left: 0.75rem;
+    pointer-events: none;
+    position: absolute;
+    width: 1rem;
+}
+
+.browse-region__select select {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
     font: inherit;
     min-height: 2.75rem;
-    max-width: min(18rem, 58vw);
-    padding: 0.45rem 0.75rem;
+    min-width: min(15rem, 58vw);
+    padding: 0.45rem 2.25rem 0.45rem 2.5rem;
+}
+
+.browse-region__select::after {
+    border-bottom: 2px solid #c0bdce;
+    border-right: 2px solid #c0bdce;
+    content: '';
+    height: 0.45rem;
+    pointer-events: none;
+    position: absolute;
+    right: 0.9rem;
+    top: 0.95rem;
+    transform: rotate(45deg);
+    width: 0.45rem;
 }
 
 .browse-results {
@@ -211,13 +257,15 @@
     }
 
     .browse-region {
-        align-items: flex-start;
-        flex-direction: column;
         width: 100%;
     }
 
-    .browse-region select {
-        max-width: none;
+    .browse-region__select {
+        width: 100%;
+    }
+
+    .browse-region__select select {
+        min-width: 0;
         width: 100%;
     }
 

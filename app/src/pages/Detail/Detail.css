@@ -39,11 +39,6 @@ main:has(.detail-container__wrapper) {
     z-index: -1;
 }
 
-.detail-back {
-    left: max(1rem, calc((100% - 76rem) / 2));
-    z-index: 1;
-}
-
 .detail-content {
     gap: clamp(2rem, 5vw, 4rem);
     max-width: 76rem;
@@ -126,6 +121,28 @@ main:has(.detail-container__wrapper) {
     font-size: 1.05rem;
     font-weight: 700;
     padding: 0.6rem 0.8rem;
+}
+
+.detail-watchlist {
+    background: rgb(247 168 212 / 14%);
+    border: 1px solid rgb(247 168 212 / 42%);
+    border-radius: 0.65rem;
+    color: #f7f5fb;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    margin-top: 1.1rem;
+    min-height: 2.75rem;
+    padding: 0.65rem 1rem;
+}
+
+.detail-watchlist:hover {
+    background: rgb(247 168 212 / 24%);
+}
+
+.detail-watchlist:focus-visible {
+    outline: 3px solid #f472b6;
+    outline-offset: 3px;
 }
 
 .detail-genres {

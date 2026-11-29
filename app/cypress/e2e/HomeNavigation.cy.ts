@@ -34,19 +34,22 @@ describe('Home view page navigation', () => {
 
     it('navigates spatially using all arrow keys', () => {
         const urlPattern = Cypress.expose('APP_DETAIL_URL_REGEX_PATTERN');
-        const movieItems = '[data-element="tv-program-rail"]:first-of-type [data-cy="tv-program-rail-item"]';
-        const tvItems = '[data-element="tv-program-rail"]:last-of-type [data-cy="tv-program-rail-item"]';
+        const movieItems = '#movies [data-cy="tv-program-rail-item"]';
+        const tvItems = '#tv-shows [data-cy="tv-program-rail-item"]';
 
         cy.visit(Cypress.expose('APP_HOME_URL'));
 
         cy.get('[data-cy="loading"]').should('not.exist');
         cy.get('[data-cy="skeleton"]').should('not.exist');
+        cy.get('#top-picks').should('be.visible').and('contain.text', 'Top Picks');
         cy.get('[data-cy="main_container"]').should('be.visible');
         cy.get('[data-cy="tv-program-rail-item"]').should('be.visible');
 
         cy.get('[data-testid="btn_home"]').focus();
         cy.press('ArrowRight');
         cy.focused().should('have.attr', 'data-testid', 'btn_browse');
+        cy.press('ArrowRight');
+        cy.focused().should('have.attr', 'data-testid', 'btn_my_list');
         cy.press('ArrowRight');
         cy.focused().should('have.attr', 'data-testid', 'btn_movies');
         cy.press('ArrowRight');

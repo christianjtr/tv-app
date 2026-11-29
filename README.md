@@ -120,6 +120,8 @@ The Cypress E2E script starts the client and Express API with a local fixture-ba
 
 To preview **Episode ratings** without the API server, run `VITE_ENABLE_API_MOCK=true npm run dev:client` and open `/tv-app/tv-shows/1429`. Select a season to see its episode titles, air dates, and ratings beside the season list; seasons with no rated episodes keep their season cards but omit the episode grid. The [client fixture](./app/__fixtures__/episodeRatings.json) contains sample titles, scores, an unrated episode, and an upcoming episode.
 
+To preview local personalization with client mocks, open Browse to choose genres and streaming services, add titles to My List from a detail page, and visit `/tv-app/my-list`. Preferences and the list stay in this browser only.
+
 **Environment variables:**
 
 The tracked `app/.env.local` supplies client development defaults. The Docker Compose helper reads `app/.env` and `server/.env`; create those files from the client defaults and server example as needed.
@@ -236,10 +238,9 @@ Look at this [article on how to deploy pre-built docker images](https://docs.ren
 ![](./samples/cdci.png)
 
 <a name="009"></a>
-### Proposed follow-up work
+### Follow-up work
 
 The dependency/action update item remains manual per [ADR 0002](./docs/adr/0002-toolchain-readiness-before-stage-3.md). The Stage 3 discovery, detail-page, and personalization decisions are recorded in [ADR 0003](./docs/adr/0003-stage-3-discovery-and-personalization.md). It is a roadmap, not blanket authorization: implement one reviewed scope at a time, following [ADR 0001](./docs/adr/0001-sequential-modernization.md).
 
 -   Review dependency and action versions manually; revisit automation if update volume grows.
--   Expand discovery beyond trending with popular, regional availability, TV-on-air, theatrical, and upcoming categories.
--   Add local preferences and My List before building the personalized TV Top Picks rail.
+-   Keep future discovery and personalization improvements in focused, maintainer-reviewed branches.

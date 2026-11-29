@@ -8,6 +8,15 @@ const STORAGE_KEY = 'tv-app.preferences';
 const isCountryCode = (value: unknown): value is string => typeof value === 'string' && /^[A-Z]{2}$/.test(value);
 const isIdList = (value: unknown): value is number[] => Array.isArray(value) && value.every((id) => Number.isInteger(id) && id > 0);
 
+export function getBrowserRegion(): string | undefined {
+    try {
+        const region = new Intl.Locale(navigator.language).region?.toUpperCase();
+        return region && isCountryCode(region) ? region : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
 export function getUserPreferences(): UserPreferences {
     try {
         const preferences: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
@@ -24,7 +33,12 @@ export function getUserPreferences(): UserPreferences {
     }
 }
 
-export function updateUserPreferences(updates: Partial<UserPreferences>): void {
-    const preferences = { ...getUserPreferences(), ...updates };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+export function updateUserPreferences(updates: Partial<UserPreferences>): boolean {
+    try {
+        const preferences = { ...getUserPreferences(), ...updates };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+        return true;
+    } catch {
+        return false;
+    }
 }

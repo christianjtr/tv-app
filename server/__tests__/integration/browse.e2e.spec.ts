@@ -86,6 +86,104 @@ it('returns country codes and names for the manual region selector', async () =>
     expect(get).toHaveBeenCalledWith('/configuration/countries?language=en-US');
 });
 
+it('returns TV genre and regional provider options', async () => {
+    const get = jest
+        .spyOn(tmdbHTTPClient, 'get')
+        .mockResolvedValueOnce({ genres: [{ id: 18, name: 'Drama' }] })
+        .mockResolvedValueOnce({
+            results: [
+                { provider_id: 8, provider_name: 'Stream One', logo_path: '/stream.png', display_priority: 1 },
+                { provider_id: 9, provider_name: 'Rental', logo_path: null, display_priority: 2 },
+            ],
+        });
+
+    await agent
+        .get(`${uri}/preferences`)
+        .query({ region: 'US' })
+        .expect(HTTPStatus.OK, {
+            genres: [{ id: 18, name: 'Drama' }],
+            providers: [
+                { id: 8, name: 'Stream One', logo: 'https://example.org/w92/stream.png' },
+                { id: 9, name: 'Rental', logo: null },
+            ],
+        });
+    expect(get.mock.calls.map(([path]) => path)).toEqual(['/genre/tv/list?language=en-US', '/watch/providers/tv?language=en-US&watch_region=US']);
+});
+
+it('returns general TV preferences when no region is selected', async () => {
+    const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue({ genres: [{ id: 18, name: 'Drama' }] });
+
+    await agent.get(`${uri}/preferences`).expect(HTTPStatus.OK, { genres: [{ id: 18, name: 'Drama' }], providers: [] });
+    expect(get).toHaveBeenCalledTimes(1);
+});
+
+it('returns unique current and upcoming TV picks filtered by local preferences', async () => {
+    const currentShow = {
+        id: 10,
+        name: 'Current show',
+        overview: '',
+        first_air_date: '2025-01-01',
+        vote_average: 7,
+        backdrop_path: '/backdrop.jpg',
+        poster_path: '/current.jpg',
+        popularity: 100,
+    };
+    const upcomingShow = { ...currentShow, id: 11, name: 'Upcoming show', poster_path: '/upcoming.jpg', popularity: 200 };
+    const get = jest
+        .spyOn(tmdbHTTPClient, 'get')
+        .mockResolvedValueOnce({ page: 1, total_pages: 1, total_results: 1, results: [currentShow] })
+        .mockResolvedValueOnce({ page: 1, total_pages: 1, total_results: 2, results: [currentShow, upcomingShow] });
+
+    const response = await agent
+        .get(`${uri}/top-picks`)
+        .query({ region: 'US', genreIds: '18|10765', providerIds: '8', timezone: 'America/Santiago' })
+        .expect(HTTPStatus.OK);
+
+    expect(response.body.map(({ id }: { id: number }) => id)).toEqual([11, 10]);
+    expect(get).toHaveBeenCalledTimes(2);
+    for (const [requestPath] of get.mock.calls) {
+        const requestUrl = new URL(`https://api.themoviedb.org${requestPath}`);
+        expect(requestUrl.pathname).toBe('/discover/tv');
+        expect(requestUrl.searchParams.get('with_genres')).toBe('18|10765');
+        expect(requestUrl.searchParams.get('with_watch_providers')).toBe('8');
+        expect(requestUrl.searchParams.get('watch_region')).toBe('US');
+        expect(requestUrl.searchParams.get('timezone')).toBe('America/Santiago');
+    }
+    expect(get.mock.calls.map(([requestPath]) => requestPath)).toEqual(
+        expect.arrayContaining([expect.stringContaining('air_date.gte='), expect.stringContaining('first_air_date.gte=')])
+    );
+});
+
+it('provides general current and upcoming TV picks without saved filters', async () => {
+    const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue(listResponse);
+
+    await agent.get(`${uri}/top-picks`).expect(HTTPStatus.OK, []);
+
+    expect(get).toHaveBeenCalledTimes(2);
+    for (const [requestPath] of get.mock.calls) {
+        const requestUrl = new URL(`https://api.themoviedb.org${requestPath}`);
+        expect(requestUrl.pathname).toBe('/discover/tv');
+        expect(requestUrl.searchParams.has('with_genres')).toBe(false);
+        expect(requestUrl.searchParams.has('with_watch_providers')).toBe(false);
+    }
+    expect(get.mock.calls.map(([requestPath]) => requestPath)).toEqual(
+        expect.arrayContaining([expect.stringContaining('air_date.gte='), expect.stringContaining('first_air_date.gte=')])
+    );
+});
+
+it.each([[{ region: 'US', genreIds: '18|nope' }], [{ providerIds: '8' }], [{ region: 'us' }]])(
+    'rejects invalid Top Picks filters before requesting TMDB: %j',
+    async (query) => {
+        const get = jest.spyOn(tmdbHTTPClient, 'get');
+
+        await agent
+            .get(`${uri}/top-picks`)
+            .query(query)
+            .expect(HTTPStatus.BAD_REQUEST, { error: { message: 'Invalid request' } });
+        expect(get).not.toHaveBeenCalled();
+    }
+);
+
 it('keeps regional catalog cache entries separate by country and page', async () => {
     const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue(listResponse);
     const request = (region: string, page: number) => agent.get(uri).query({ category: 'for-rent', mediaType: 'movie', region, page });

@@ -12,7 +12,6 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 | ID | Finding | Evidence |
 |---|---|---|
 | F17 | GitHub's separate security alert count/details remain unverified because the CLI session is unauthenticated; the prior default-branch push notice reported 10 findings. | `gh auth status` still reports no authenticated host on 2026-11-29. |
-| F29 | Render's image-backed API was still running an old Docker Hub image after main pushed newer SHA-tagged images; automatic deployment via Render hook is being added, with live verification pending. | Docker Hub has image `fd53c2a…` and Actions run #120 succeeded, while Render still showed `721ce77…` and its `latest` tag was last pushed in 2024; see `.github/workflows/deployment.yml`. |
 
 ## Resolved findings
 
@@ -45,6 +44,7 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 | F26 | The home hero uses TMDB's `w1280` backdrop size; the first slide loads eagerly and later slides use native lazy loading. | `app/cypress/e2e/HomeNavigation.cy.ts` checks all 40 fixture-backed slides and their loading mode; client build and Cypress passed on `perf/defer-home-backdrops`. |
 | F27 | The server uses Node's built-in fetch instead of node-fetch; unused TMDB API key wiring and unreferenced starter files are removed. | Merged in PR #34 at `2411a26`; production Docker build and container smoke test passed. The final stage uses `node:26.13.1-slim` and the image measured 430,483,822 bytes versus 1,839,429,412 bytes with the full Node base. `npm prune --omit=dev` reruns workspace `prepare` after removing Husky; `--ignore-scripts` makes the already-built runtime prune succeed. A server-only production install also hits the Husky hook, so the full-workspace prune can retain other workspaces' production packages. |
 | F28 | The documented Render Swagger endpoint is responding again; the earlier docs-path 503 is no longer observed. This confirms `/api/docs/` only, not general availability of every API route. | `curl` to `https://tv-app-nodejs-latest.onrender.com/api/docs/` returned HTTP 200 on 2026-11-29; maintainer also reported GitHub Pages and Swagger returning 200. |
+| F29 | Render now deploys the SHA-tagged backend image published by GitHub Actions, so Browse and season endpoints are live. | PR #40 deploy-hook step succeeded in Actions run #122 for `05d68c0`; `/api/browse/countries`, `/api/browse?category=popular`, `/api/tv-shows/1399/seasons/1/episode-ratings`, and season watch providers returned HTTP 200 on 2026-11-30. |
 
 ## Decisions and proposed targets
 
@@ -60,8 +60,9 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 
 ## Handoff
 
-- **Current:** `ci/render-image-deploy-hook`, based on `origin/main` at `fd53c2a` (PR #39 is merged). This scope triggers Render to deploy the immutable backend image just published by GitHub Actions.
+- **Current:** `feat/local-personalization`, based on `origin/main` at `05d68c0` (PR #40 is merged). This scope adds browser-local genre/provider preferences, My List, Top Picks, browser-locale region suggestion, a redesigned Browse region selector, and removes the detail-page Return button.
 - **Responsive detail:** narrow screens replace the regular season cards with a native selector and a thumbnail of the active season; selection carries over when resizing. The full-bleed detail hero uses the main content width so a vertical scrollbar does not cause horizontal overflow. [Cypress](app/cypress/e2e/EpisodeRatings.cy.ts) covers both layouts and simulates the space reserved by a classic scrollbar.
-- **Checks:** actionlint 1.7.12 and `git diff --check` pass. Application behavior is unchanged; app tests were not rerun for this workflow/docs-only change.
-- **Open verification:** episode-rating source parity remains unverified; the Render API request timed out, so the existing TMDB season-details rating source was kept unchanged. No Lighthouse or physical remote test. F17 remains open.
-- **Next:** maintainer review, commit, and merge of `ci/render-image-deploy-hook`. Before merge, configure the `RENDER_DEPLOY_HOOK_URL` GitHub Actions secret. After merge, confirm the hook deploys the SHA-tagged image and `/api/browse/countries` returns 200. The maintainer handles commits and merges.
+- **Checks:** client/server lint and production builds pass; 37 client tests, 70 server tests, and all 22 Cypress tests pass in Chrome 158 with the fixture-backed TMDB stub. `git diff --check` passes. The client tests retain the existing empty-image-`src` warning from `TVProgramRail.spec.tsx`; this scope does not change that component.
+- **Known limit:** My List loads one detail request per saved title; very large lists can reach the API's 60-request/minute limit. Consider batching or paging if list sizes grow.
+- **Open verification:** episode-rating source parity remains unverified; current TMDB page reports 8.2/10 with 549 votes for S1E1, but the two upstream API responses could not be retrieved. No Lighthouse or physical remote test. F17 remains open.
+- **Next:** maintainer review, commit, and merge of `feat/local-personalization`; stop for review after checks. The maintainer handles commits and merges.

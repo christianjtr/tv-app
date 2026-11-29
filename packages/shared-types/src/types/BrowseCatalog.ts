@@ -26,3 +26,15 @@ export type BrowseCountry = {
     code: string;
     name: string;
 };
+
+export type BrowsePreferenceOptions = {
+    genres: { id: number; name: string }[];
+    providers: { id: number; name: string; logo: string | null }[];
+};
+
+export type TopPicksQuery = {
+    region?: string;
+    genreIds?: number[];
+    providerIds?: number[];
+    timezone?: string;
+};

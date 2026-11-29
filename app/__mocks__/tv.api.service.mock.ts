@@ -32,4 +32,12 @@ export default {
         },
     },
     countriesMock,
+    preferenceOptionsMock: {
+        genres: [
+            { id: 18, name: 'Drama' },
+            { id: 10765, name: 'Sci-Fi & Fantasy' },
+        ],
+        providers: [{ id: 8, name: 'Stream Eight', logo: 'https://example.org/provider.png' }],
+    },
+    topPicksMock: tvshowsMock.results,
 };
