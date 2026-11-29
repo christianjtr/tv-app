@@ -40,6 +40,15 @@ it.each([
     expect(get).not.toHaveBeenCalled();
 });
 
+it('rejects a TV search query longer than 200 characters before requesting TMDB', async () => {
+    const get = jest.spyOn(tmdbHTTPClient, 'get');
+    await agent
+        .get('/api/tv-shows/search')
+        .query({ query: 'x'.repeat(201) })
+        .expect(400, { error: { message: 'Invalid request' } });
+    expect(get).not.toHaveBeenCalled();
+});
+
 it('returns a normalized error for malformed season data and allows retry', async () => {
     const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValueOnce({ episodes: null }).mockResolvedValueOnce({ episodes: [] });
     await agent.get(uri(1399, 5)).expect(502, { error: { message: 'Catalog provider unavailable' } });

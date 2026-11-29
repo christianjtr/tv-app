@@ -45,6 +45,16 @@ describe('Integration test ::: movie endpoint services', () => {
         expect(tmdbHTTPClient.get).not.toHaveBeenCalled();
     });
 
+    it('[GET] /search > rejects a query longer than 200 characters', async () => {
+        tmdbHTTPClient.get = jest.fn();
+
+        const response = await agent.get(URI).query({ query: 'x'.repeat(201) });
+
+        expect(response.statusCode).toBe(HTTPStatus.BAD_REQUEST);
+        expect(response.body).toEqual({ error: { message: 'Invalid request' } });
+        expect(tmdbHTTPClient.get).not.toHaveBeenCalled();
+    });
+
     it('[GET] /:id > rejects a non-numeric id', async () => {
         const response = await agent.get('/api/movies/not-a-number');
 

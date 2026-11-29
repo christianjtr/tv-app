@@ -35,7 +35,7 @@ describe('cache', () => {
         expect(() => loadCache()).toThrow('CACHE_STDTTL must be a positive number of seconds.');
     });
 
-    it('keeps a fixed key limit and logs only the cache key', () => {
+    it('keeps a fixed key limit without logging keys or payloads', () => {
         process.env.CACHE_STDTTL = '60';
         const log = jest.spyOn(console, 'info').mockImplementation();
         const cache = loadCache();
@@ -46,7 +46,8 @@ describe('cache', () => {
 
         expect(cache.storageData('overflow', { privatePayload: true })).toBe(false);
         expect(cache.getData('key-0')).toEqual({ index: 0 });
-        expect(log).toHaveBeenCalledWith('[INFO]: Data has been cached', { key: 'key-0' });
-        expect(log).not.toHaveBeenCalledWith('[INFO]: Data has been cached', expect.objectContaining({ value: expect.anything() }));
+        expect(log).toHaveBeenCalledWith('[INFO]: Data has been cached');
+        expect(log.mock.calls.flat().join(' ')).not.toContain('key-0');
+        expect(log.mock.calls.flat().join(' ')).not.toContain('privatePayload');
     });
 });

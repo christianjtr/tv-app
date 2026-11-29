@@ -10,8 +10,16 @@ import { UpstreamError } from './apis/tmdb/httpClient';
 const app = express();
 const baseURI = '/api';
 
+// Render's single public load balancer is the trusted source of forwarded client IPs.
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
+
 app.use(cors());
-app.use(morgan('dev'));
+app.use(
+    morgan((tokens, request, response) => {
+        const path = (request as Request).originalUrl.split('?')[0];
+        return `${tokens.method(request, response)} ${path} ${tokens.status(request, response)} ${tokens['response-time'](request, response)} ms`;
+    })
+);
 app.use(json());
 app.use(
     urlencoded({

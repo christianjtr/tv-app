@@ -159,6 +159,8 @@ Click on the following link [GitHub page project](https://christianjtr.github.io
 
 The server-side API follows the [OpenAPI Specification - Version 3](https://swagger.io/specification/)
 
+The public catalog API allows up to 60 requests per client IP per minute. Search queries are limited to 200 characters; rate-limited requests return `429` with a `Retry-After` header. The limiter uses per-process memory; use a shared store if the API runs multiple instances.
+
 ```shell
 # Enter the API's specs documentation by browsing to this URL.
 
