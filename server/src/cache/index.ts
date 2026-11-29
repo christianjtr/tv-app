@@ -21,7 +21,7 @@ export default {
     storageData: (key: string, value: unknown): boolean => {
         try {
             const hasStoraged = cacheInstance.set(key, value);
-            console.info('[INFO]: Data has been cached', { key });
+            console.info('[INFO]: Data has been cached');
             return hasStoraged;
         } catch (error) {
             if (error instanceof Error && 'errorcode' in error && error.errorcode === 'ECACHEFULL') return false;
@@ -37,7 +37,7 @@ export default {
     },
     deleteCachedData: (key: string): number => {
         const deletedEntries = cacheInstance.del(key);
-        console.info('[INFO]: Data has been deleted', { key });
+        console.info('[INFO]: Data has been deleted');
         return deletedEntries;
     },
 } as CacheBaseInterface;

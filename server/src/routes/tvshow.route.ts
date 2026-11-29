@@ -5,7 +5,7 @@ import validateRequest from '../middlewares/validateRequest';
 
 const router = Router();
 
-router.get('/search', query('query').isString().bail().trim().notEmpty(), validateRequest, TVShowController.search);
+router.get('/search', query('query').isString().bail().trim().isLength({ max: 200 }).notEmpty(), validateRequest, TVShowController.search);
 router.get('/trending', TVShowController.checkQueryParams, TVShowController.getTrendingTVShows);
 router.get(
     '/:id/seasons/:seasonNumber/episode-ratings',

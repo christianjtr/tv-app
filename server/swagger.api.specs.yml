@@ -21,6 +21,8 @@ paths:
             responses:
                 '200':
                     description: A movie item
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
                 '500':
                     description: Server error
     /movies/trending:
@@ -46,6 +48,8 @@ paths:
             responses:
                 '200':
                     description: A collection of trending movies
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
                 '500':
                     description: Server error
     /movies/search:
@@ -57,12 +61,17 @@ paths:
                 - name: query
                   in: query
                   required: true
-                  description: Search criteria
+                  description: Search criteria, up to 200 characters
                   schema:
                       type: string
+                      maxLength: 200
             responses:
                 '200':
                     description: A collection of movies
+                '400':
+                    description: Invalid or overlong search query
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
                 '500':
                     description: Server error
     /tv-shows/{tvShowId}:
@@ -80,6 +89,8 @@ paths:
             responses:
                 '200':
                     description: A tv show
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
                 '500':
                     description: Server error
     /tv-shows/{tvShowId}/seasons/{seasonNumber}/episode-ratings:
@@ -132,6 +143,8 @@ paths:
                     description: Invalid TV show ID or season number
                 '502':
                     description: Catalog provider unavailable or returned invalid season data
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
                 '500':
                     description: Server error
     /tv-shows/trending:
@@ -157,6 +170,8 @@ paths:
             responses:
                 '200':
                     description: A collection of trending tv shows
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
                 '500':
                     description: Server error
     /tv-shows/search:
@@ -168,11 +183,16 @@ paths:
                 - name: query
                   in: query
                   required: true
-                  description: Search criteria
+                  description: Search criteria, up to 200 characters
                   schema:
                       type: string
+                      maxLength: 200
             responses:
                 '200':
                     description: A collection of tv shows
+                '400':
+                    description: Invalid or overlong search query
+                '429':
+                    description: Rate limit exceeded; retry after the time in the Retry-After header
                 '500':
                     description: Server error
