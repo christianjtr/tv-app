@@ -15,9 +15,9 @@ RUN npm run build
 
 WORKDIR /workspace
 # shortcut: retains other workspaces' production dependencies; isolate the server install if image size warrants it.
-RUN npm prune --omit=dev
+RUN npm prune --omit=dev --ignore-scripts
 
-FROM node:26.13.1 AS server
+FROM node:26.13.1-slim AS server
 
 WORKDIR /workspace
 COPY --from=builder /workspace/node_modules ./node_modules
