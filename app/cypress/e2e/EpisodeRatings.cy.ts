@@ -62,6 +62,11 @@ describe('Episode ratings', () => {
         cy.get('.episode-ratings__episode').eq(0).should('contain.text', 'The North Remembers').and('contain.text', 'No votes');
         cy.get('.episode-ratings__episode').eq(1).should('contain.text', 'The Night Lands').and('contain.text', 'Upcoming');
         cy.get('.episode-ratings__episode').eq(2).should('contain.text', 'Episode 3').and('contain.text', 'Sin nota');
+        cy.get('.episode-ratings__episode').eq(9).should('contain.text', 'Valar Morghulis').and('contain.text', '8.4');
+        cy.get('.episode-ratings__grid').should(($grid) => {
+            expect($grid[0].scrollHeight).to.equal($grid[0].clientHeight);
+            expect($grid[0].scrollWidth).to.equal($grid[0].clientWidth);
+        });
 
         cy.get(seasonSelect).select('3');
         cy.wait('@seasonRatings');
@@ -70,12 +75,9 @@ describe('Episode ratings', () => {
 
         cy.get(seasonSelect).select('4');
         cy.wait('@seasonRatings');
-        cy.get('.episode-ratings__episode').should('have.length', 10).and('contain.text', 'Sin nota');
+        cy.get('.episode-ratings__grid').should('not.exist');
+        cy.contains('[role="status"]', 'No episode ratings are available for Season 4').should('be.visible');
         cy.get('@seasonRatings.all').should('have.length', 4);
-        cy.get('.episode-ratings__grid').should(($grid) => {
-            expect($grid[0].scrollHeight).to.equal($grid[0].clientHeight);
-            expect($grid[0].scrollWidth).to.equal($grid[0].clientWidth);
-        });
         cy.document()
             .its('documentElement')
             .should((documentElement) => {
@@ -97,6 +99,7 @@ describe('Episode ratings', () => {
         cy.viewport(1280, 900);
         cy.get(seasonSelect).should('not.be.visible');
         cy.get('.episode-ratings__season-list').should('be.visible');
+        cy.get('.episode-ratings__grid').should('not.exist');
         cy.get('.episode-ratings__season-list .season-card').should('have.length', 9);
         cy.get('.episode-ratings__season-list').should(($list) => {
             expect($list[0].scrollHeight).to.equal($list[0].clientHeight);
@@ -125,6 +128,7 @@ describe('Episode ratings', () => {
                 expect($seasons[0].getBoundingClientRect().right).to.be.lessThan($grid[0].getBoundingClientRect().left);
             });
         });
+        cy.get('.episode-ratings__grid').should('be.visible');
     });
 
     it('does not offer an episode grid for movies or series without seasons', () => {
@@ -135,5 +139,36 @@ describe('Episode ratings', () => {
         cy.visit(`${Cypress.expose('APP_HOME_URL')}/tv-shows/999998`);
         cy.contains('0 seasons').should('be.visible');
         cy.get('.episode-ratings').should('not.exist');
+    });
+
+    it('disables poster hover motion when reduced motion is requested', () => {
+        cy.visit(`${Cypress.expose('APP_HOME_URL')}/tv-shows/1399`);
+        cy.get('.detail-poster').should('be.visible');
+        cy.then(() =>
+            Cypress.automation('remote:debugger:protocol', {
+                command: 'Emulation.setEmulatedMedia',
+                params: { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] },
+            })
+        );
+        cy.window().should((appWindow) => {
+            expect(appWindow.matchMedia('(prefers-reduced-motion: reduce)').matches).to.equal(true);
+        });
+        cy.get('.detail-poster').then(($poster) => {
+            const { x, y, width, height } = $poster[0].getBoundingClientRect();
+            return Cypress.automation('remote:debugger:protocol', {
+                command: 'Input.dispatchMouseEvent',
+                params: { type: 'mouseMoved', x: x + width / 2, y: y + height / 2 },
+            });
+        });
+        cy.get('.detail-poster').should(($poster) => {
+            expect(getComputedStyle($poster[0]).transform).to.equal('none');
+            expect(getComputedStyle($poster[0]).transitionDuration).to.equal('0s');
+        });
+        cy.then(() =>
+            Cypress.automation('remote:debugger:protocol', {
+                command: 'Emulation.setEmulatedMedia',
+                params: { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] },
+            })
+        );
     });
 });

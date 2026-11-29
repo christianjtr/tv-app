@@ -69,7 +69,7 @@ main:has(.detail-container__wrapper) {
     width: clamp(20rem, 30vw, 25rem);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .detail-poster:hover {
         filter: drop-shadow(0 1.25rem 1.75rem rgb(0 0 0 / 35%));
         transform: perspective(900px) rotateY(0) translateY(-0.25rem);

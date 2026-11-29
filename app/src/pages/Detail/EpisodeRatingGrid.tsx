@@ -63,7 +63,16 @@ function EpisodeGrid({ showId, season }: { showId: number; season: Season }) {
 
     const episodeCount = Math.max(season.numberOfEpisodes, ratings instanceof Map ? Math.max(0, ...ratings.keys()) : 0);
     const episodeNumbers = Array.from({ length: episodeCount }, (_, index) => index + 1);
+    const hasNoEpisodeRatings = ratings instanceof Map && !Array.from(ratings.values()).some(({ rating }) => rating !== null);
     const today = new Date().toISOString().slice(0, 10);
+    if (hasNoEpisodeRatings) {
+        return (
+            <p className="episode-ratings__status" role="status">
+                {episodeNumbers.length === 0 ? `No episodes are listed for ${season.name}.` : `No episode ratings are available for ${season.name}.`}
+            </p>
+        );
+    }
+
     let status = '';
     if (ratings === undefined) status = `Loading ratings for ${season.name}…`;
     else if (ratings === 'unavailable') status = `Ratings for ${season.name} could not be loaded. Reload to try again.`;
