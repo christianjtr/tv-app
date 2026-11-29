@@ -1,30 +1,31 @@
-import { default as CacheServices, CacheBaseInterface } from '@cache';
+import { default as CacheServices } from '@cache';
 
-export interface CacheServiceInterface extends CacheBaseInterface {
+export interface CacheServiceInterface {
     generateKey: (values: string[]) => string;
-    performCacheStorage: (key: string, value: unknown) => boolean;
-    retrieveDatFromCache: (key: string) => unknown | undefined;
+    retrieveOrLoad: <T>(key: string, load: () => Promise<T>) => Promise<T>;
 }
+
+// shortcut: in-flight requests are process-local; use a shared store if requests span multiple server instances.
+const inFlightRequests = new Map<string, Promise<unknown>>();
 
 export default {
     generateKey: (values: string[]): string => {
         return `__CACHED__${values.join('_')}`;
     },
-    performCacheStorage: (key: string, value: unknown): boolean => {
-        const hasCachedData = CacheServices.checkCachedData(key);
-        if (hasCachedData) {
-            return true;
-        }
+    retrieveOrLoad: async <T>(key: string, load: () => Promise<T>): Promise<T> => {
+        const cached = CacheServices.getData(key);
+        if (cached !== undefined) return cached as T;
 
-        const hasStoraged = CacheServices.storageData(key, value);
-        return hasStoraged;
-    },
-    retrieveDatFromCache: (key: string): unknown | undefined => {
-        let data = undefined;
-        const hasCachedData = CacheServices.checkCachedData(key);
-        if (hasCachedData) {
-            data = CacheServices.getData(key);
-        }
-        return data;
+        const pending = inFlightRequests.get(key);
+        if (pending) return pending as Promise<T>;
+
+        const request = load()
+            .then((value) => {
+                CacheServices.storageData(key, value);
+                return value;
+            })
+            .finally(() => inFlightRequests.delete(key));
+        inFlightRequests.set(key, request);
+        return request;
     },
 } as CacheServiceInterface;

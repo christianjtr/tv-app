@@ -49,6 +49,22 @@ it('rejects a TV search query longer than 200 characters before requesting TMDB'
     expect(get).not.toHaveBeenCalled();
 });
 
+it('normalizes malformed TV search JSON as an upstream error', async () => {
+    jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue({ page: 1, results: null });
+
+    await agent
+        .get('/api/tv-shows/search')
+        .query({ query: 'malformed response' })
+        .expect(502, { error: { message: 'Catalog provider unavailable' } });
+});
+
+it('normalizes a TV detail response without seasons as an upstream error', async () => {
+    const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValue({ id: 1399, name: 'Game of Thrones', genres: [], seasons: null });
+
+    await agent.get('/api/tv-shows/1399').expect(502, { error: { message: 'Catalog provider unavailable' } });
+    expect(get).toHaveBeenCalledWith('/tv/1399');
+});
+
 it('returns a normalized error for malformed season data and allows retry', async () => {
     const get = jest.spyOn(tmdbHTTPClient, 'get').mockResolvedValueOnce({ episodes: null }).mockResolvedValueOnce({ episodes: [] });
     await agent.get(uri(1399, 5)).expect(502, { error: { message: 'Catalog provider unavailable' } });

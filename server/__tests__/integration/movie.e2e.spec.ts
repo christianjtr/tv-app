@@ -79,6 +79,33 @@ describe('Integration test ::: movie endpoint services', () => {
         expect(response.body).toEqual({ error: { message: 'Catalog provider unavailable' } });
     });
 
+    it('[GET] /search > normalizes malformed TMDB JSON as an upstream error', async () => {
+        tmdbHTTPClient.get = jest.fn().mockResolvedValue({ page: 1, results: null });
+
+        const response = await agent.get(URI).query({ query: `malformed-${Date.now()}` });
+
+        expect(response.statusCode).toBe(HTTPStatus.BAD_GATEWAY);
+        expect(response.body).toEqual({ error: { message: 'Catalog provider unavailable' } });
+    });
+
+    it('[GET] /:id > normalizes malformed TMDB detail JSON as an upstream error', async () => {
+        tmdbHTTPClient.get = jest.fn().mockResolvedValue({ id: 1399 });
+
+        const response = await agent.get('/api/movies/1399');
+
+        expect(response.statusCode).toBe(HTTPStatus.BAD_GATEWAY);
+        expect(response.body).toEqual({ error: { message: 'Catalog provider unavailable' } });
+    });
+
+    it('[GET] /:id > rejects malformed movie genres before they reach the UI', async () => {
+        tmdbHTTPClient.get = jest.fn().mockResolvedValue({ id: 1399, title: 'Test movie', genres: null });
+
+        const response = await agent.get('/api/movies/1399');
+
+        expect(response.statusCode).toBe(HTTPStatus.BAD_GATEWAY);
+        expect(response.body).toEqual({ error: { message: 'Catalog provider unavailable' } });
+    });
+
     it('keeps movie and TV search cache entries separate', async () => {
         const query = `cache-isolation-${Date.now()}`;
         tmdbHTTPClient.get = jest.fn().mockResolvedValueOnce(tmdbMoviesResponse).mockResolvedValueOnce(tmdbTVShowsResponse);

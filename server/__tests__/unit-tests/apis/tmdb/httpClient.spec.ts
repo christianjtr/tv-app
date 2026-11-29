@@ -38,9 +38,11 @@ describe('TMDB HTTP client', () => {
     });
 
     it('normalizes network failures', async () => {
-        jest.spyOn(console, 'error').mockImplementation();
-        mockedFetch.mockRejectedValue(new Error('private upstream detail'));
+        const log = jest.spyOn(console, 'error').mockImplementation();
+        mockedFetch.mockRejectedValue(new Error('request failed for https://api.example.org/search?query=private'));
 
         await expect(HTTPClient.get('/search/movie')).rejects.toBeInstanceOf(UpstreamError);
+        expect(log).toHaveBeenCalledWith('[HTTPCLIENT][TMDB][ERROR]', 'Error');
+        expect(log.mock.calls.flat().join(' ')).not.toContain('private');
     });
 });

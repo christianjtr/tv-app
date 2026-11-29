@@ -14,20 +14,14 @@ const { services: tmdbAPIServices } = tmdbAPI;
 export default {
     search: async (criteria: string): Promise<{ page: number; results: Movie[] }> => {
         const key = CacheServices.generateKey(['movie', 'search', `criteria:${criteria}`]);
-        const data = CacheServices.retrieveDatFromCache(key);
-
-        if (data) return data as Promise<{ page: number; results: Movie[] }>;
-
         try {
-            const { page, results } = await tmdbAPIServices.MovieServices.search(criteria);
-            const movies = results.map((movie) => movieMapper(movie));
-
-            CacheServices.performCacheStorage(key, { page, results: movies });
-
-            return {
-                page,
-                results: movies,
-            };
+            return await CacheServices.retrieveOrLoad(key, async () => {
+                const { page, results } = await tmdbAPIServices.MovieServices.search(criteria);
+                return {
+                    page,
+                    results: results.map((movie) => movieMapper(movie)),
+                };
+            });
         } catch (error) {
             console.error('[TV APP][MOVIE][ERROR] ::: search', error);
             throw error;
@@ -35,17 +29,11 @@ export default {
     },
     searchById: async (id: number | string): Promise<MovieDetailed> => {
         const key = CacheServices.generateKey(['movie', 'searchById', `id:${String(id)}`]);
-        const data = CacheServices.retrieveDatFromCache(key);
-
-        if (data) return data as Promise<MovieDetailed>;
-
         try {
-            const result = await tmdbAPIServices.MovieServices.searchById(id);
-            const movie = movieDetailedMapper(result);
-
-            CacheServices.performCacheStorage(key, movie);
-
-            return movie;
+            return await CacheServices.retrieveOrLoad(key, async () => {
+                const result = await tmdbAPIServices.MovieServices.searchById(id);
+                return movieDetailedMapper(result);
+            });
         } catch (error) {
             console.error('[TV APP][MOVIE][ERROR] ::: searchById', error);
             throw error;
@@ -53,20 +41,14 @@ export default {
     },
     getTrendingMovies: async (timeWindow: TMDB.TimeWindow, language?: string): Promise<{ page: number; results: Movie[] }> => {
         const key = CacheServices.generateKey(['movie', 'getTrendingMovies', `timeWindow:${timeWindow}`, `language:${language || 'default'}`]);
-        const data = CacheServices.retrieveDatFromCache(key);
-
-        if (data) return data as Promise<{ page: number; results: Movie[] }>;
-
         try {
-            const { page, results } = await tmdbAPIServices.TrendingServices.getTrendingMovies(timeWindow, language);
-            const movies = results.map((movie) => movieMapper(movie));
-
-            CacheServices.performCacheStorage(key, { page, results: movies });
-
-            return {
-                page,
-                results: movies,
-            };
+            return await CacheServices.retrieveOrLoad(key, async () => {
+                const { page, results } = await tmdbAPIServices.TrendingServices.getTrendingMovies(timeWindow, language);
+                return {
+                    page,
+                    results: results.map((movie) => movieMapper(movie)),
+                };
+            });
         } catch (error) {
             console.error('[TV APP][MOVIE][ERROR] ::: getTrendingMovies', error);
             throw error;
