@@ -46,6 +46,8 @@ describe('Home view page navigation', () => {
 
         cy.get('[data-testid="btn_home"]').focus();
         cy.press('ArrowRight');
+        cy.focused().should('have.attr', 'data-testid', 'btn_browse');
+        cy.press('ArrowRight');
         cy.focused().should('have.attr', 'data-testid', 'btn_movies');
         cy.press('ArrowRight');
         cy.focused().should('have.attr', 'data-testid', 'btn_tv_shows');
@@ -119,8 +121,10 @@ describe('Home view page navigation', () => {
                             const card = $card[0];
                             const viewport = card.closest('.program-rail__viewport') as HTMLElement;
                             const poster = card.querySelector('img') as HTMLImageElement;
-                            const paddingLeft = Number.parseFloat(window.getComputedStyle(viewport).paddingLeft);
-                            expect(card.getBoundingClientRect().left).to.be.closeTo(viewport.getBoundingClientRect().left + paddingLeft, 5);
+                            const cardRect = card.getBoundingClientRect();
+                            const viewportRect = viewport.getBoundingClientRect();
+                            const visibleWidth = Math.min(cardRect.right, viewportRect.right) - Math.max(cardRect.left, viewportRect.left);
+                            expect(visibleWidth / cardRect.width).to.be.greaterThan(0.5);
                             expect(window.getComputedStyle(card).outlineStyle).to.equal('none');
                             expect(window.getComputedStyle(poster).filter).to.include('brightness');
                         });

@@ -29,6 +29,13 @@ tmdbAPIMock.services = {
         getTrendingMovies: jest.fn().mockResolvedValue(Movies),
         getTrendingTVShows: jest.fn().mockResolvedValue(TVShows),
     },
+    BrowseServices: {
+        getCatalog: jest.fn().mockImplementation((query) => {
+            const results = query.mediaType === 'movie' ? Movies.results : TVShows.results;
+            return Promise.resolve({ page: 1, totalPages: 1, totalResults: results.length, results });
+        }),
+        getCountries: jest.fn().mockResolvedValue([{ code: 'US', name: 'United States' }]),
+    },
 };
 
 cacheServiceMock.generateKey = jest.fn();
