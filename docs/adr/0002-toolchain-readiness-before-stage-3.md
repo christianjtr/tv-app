@@ -13,8 +13,7 @@ The current toolchain pins Node.js 26.13.1 and npm 11.20.0. PR #23 updated the w
 
 - Finish and review the Stage 2 toolchain work before starting Stage 3 feature implementation.
 - Keep each Stage 2 item on its own focused branch and PR. This ADR records the roadmap; it does not authorize every item for implementation.
-- Treat **BiomeJS as the agreed first Stage 2 migration**. Inventory the current ESLint and Prettier behavior in both workspaces before removing either. Preserve important TypeScript, React, hooks, accessibility, import, and refresh checks unless equivalent coverage is verified. Avoid an unrelated repository-wide formatting diff.
-- Keep each Stage 2 item in a separate focused branch and PR.
+- **BiomeJS migration (completed):** it was selected as the first Stage 2 effort and implemented in `build/biomejs-migration`. Biome's unresolved-import rule remains disabled; TypeScript and bundler builds verify module resolution.
 - **CI and Actions maintenance — implemented in PR #23:** `checkout@v7`, `setup-node@v7`, `actionlint`, PR lint/build/tests, and Chrome-based Cypress.
 - **Dependency maintenance — audit complete in PR #19:** full and production npm audits report zero vulnerabilities. Keep npm and Action updates manual; do not add Dependabot until PR volume and grouping are reconsidered.
 - **Action pinning:** retain major-version tags; revisit immutable commit-SHA pins if the maintenance process changes.

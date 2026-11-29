@@ -4,5 +4,5 @@
 **/*.tsbuildinfo
 **/.env
 **/.env.*
-# Keep the tracked client defaults until the production config fix.
+# Preserve the tracked client development defaults for the dev Dockerfile.
 !app/.env.local

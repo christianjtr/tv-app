@@ -1,7 +1,8 @@
 # ADR 0001: Modernize in sequential, maintainer-reviewed branches
 
-**Status:** Proposed for maintainer review  
+**Status:** Accepted
 **Date:** 2026-11-26
+**Accepted:** 2026-11-29
 
 ## Context
 

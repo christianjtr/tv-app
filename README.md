@@ -14,7 +14,7 @@ Proof of concept aimed at putting into practice an e2e development cycle for an 
 6. [Server side](#006)
 7. [Tests (unit-tests and e2e)](#007)
 8. [CI/CD - Containerization and Deployment](#008)
-9. [Next steps](#009)
+9. [Proposed follow-up work](#009)
 
 <a name="001"></a>
 ### 🎯 Goals
@@ -90,29 +90,31 @@ npm ci
 npm run build:shared-types
 
 # Run the entire development environment for both client and server tiers
-> npm run dev:app
+npm run dev:app
 
 # Run dev environment for the client-side
-> npm run dev:client
+npm run dev:client
 
 # Run development environment for the server-side
-> npm run dev:server
+npm run dev:server
 
 # Run unit tests for the client-side tier
-> npm run test:client
+npm run test:client
 
 # Run e2e tests for the client-side tier
-> npm run test:client:cy
+npm run test:client:cy
 
 # Run unit tests for the server-side tier
-> npm run test:server
+npm run test:server
 
 # Build shared types across the application
-> npm run build:shared-types
+npm run build:shared-types
 
 # Perform docker-compose to containerize and run the application
-> npm run dev:docker:build-up
+npm run dev:docker:build-up
 ```
+
+The tracked `app/.env.local` enables client-side API mocks by default. `npm run dev:app` starts Express too, but the client will not use it unless you run `VITE_ENABLE_API_MOCK=false npm run dev:app`.
 
 The Cypress E2E script starts the client and Express API with a local fixture-backed TMDB stub; it does not require TMDB credentials.
 
@@ -120,14 +122,14 @@ To preview **Episode ratings** without the API server, run `VITE_ENABLE_API_MOCK
 
 **Environment variables:**
 
-Each app's tier within the project has its own environment variables file, you **should create a .env file following the templates provided** in the corresponding directory.
+The tracked `app/.env.local` supplies client development defaults. The Docker Compose helper reads `app/.env` and `server/.env`; create those files from the client defaults and server example as needed.
 
-| Tier   | template     | directory | environment file to create |
-| ------ | ------------ | --------- | -------------------------- |
-| client | .env.local   | /app      | .env                       |
-| server | .env.example | /server   | .env                       |
+| Tier   | Defaults/template | Compose helper input |
+| ------ | ----------------- | -------------------- |
+| client | `app/.env.local` (tracked defaults) | `app/.env` |
+| server | `server/.env.example` | `server/.env` |
 
-The production client is a static build, so `VITE_API_BASE_URL` and `VITE_APP_BASE_PATH` are build-time settings. `VITE_API_BASE_URL` is required and must include the backend `/api` prefix; the base path defaults to `/`. The GitHub Pages demo uses `VITE_API_BASE_URL=https://tv-app-nodejs-latest.onrender.com/api`, `VITE_APP_BASE_PATH=/tv-app`, and `VITE_ENABLE_API_MOCK=false`.
+The production client is a static build, so `VITE_API_BASE_URL`, `VITE_APP_BASE_PATH`, and `VITE_ENABLE_API_MOCK` are build-time settings. `VITE_API_BASE_URL` is required and must include the backend `/api` prefix; the base path defaults to `/`. The GitHub Pages demo uses `VITE_API_BASE_URL=https://tv-app-nodejs-latest.onrender.com/api`, `VITE_APP_BASE_PATH=/tv-app`, and `VITE_ENABLE_API_MOCK=false`.
 
 <a name="005"></a>
 ### Samples
@@ -136,7 +138,7 @@ The production client is a static build, so `VITE_API_BASE_URL` and `VITE_APP_BA
 
 Click on the following link [GitHub page project](https://christianjtr.github.io/tv-app). 
 
-**Note:** The demo frontend fetches live data from the Render-hosted backend.
+**Note:** The demo frontend is configured to fetch catalog data from the Render-hosted backend.
 
 ##### Preview
 
@@ -226,15 +228,16 @@ Render hosts the production API from the backend image published by GitHub Actio
 
 Look at this [article on how to deploy pre-built docker images](https://docs.render.com/deploy-an-image) on their side.
 
--   [TV application](https://tv-app-react-webapp-latest.onrender.com/)
 -   [API service docs](https://tv-app-nodejs-latest.onrender.com/api/docs)
 
-    **Note:** The frontend uses the Render API, which proxies TMDB catalog requests.
+    The GitHub Pages frontend linked above uses this Render API, which proxies TMDB catalog requests.
 
 ![](./samples/cdci.png)
 
 <a name="009"></a>
-### Next steps
+### Proposed follow-up work
+
+The dependency/action update item remains manual per [ADR 0002](./docs/adr/0002-toolchain-readiness-before-stage-3.md). The catalog and regional-provider ideas are product proposals, not approved implementation work; agree on one scope and its acceptance criteria before starting, following [ADR 0001](./docs/adr/0001-sequential-modernization.md).
 
 -   Review dependency and action versions manually; revisit automation if update volume grows.
 -   Expand the movie and TV catalogs beyond trending titles.
