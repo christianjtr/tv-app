@@ -116,7 +116,7 @@ npm run build:shared-types
 
 The Cypress E2E script starts the client and Express API with a local fixture-backed TMDB stub; it does not require TMDB credentials.
 
-To preview **Episode ratings** without the API server, run `VITE_ENABLE_API_MOCK=true npm run dev:client` and open `/tv-app/tv-shows/1429`. Select a season to see its episode titles, air dates, and ratings beside the season list; the [client fixture](./app/__fixtures__/episodeRatings.json) contains sample titles, scores, an unrated episode, and an upcoming episode.
+To preview **Episode ratings** without the API server, run `VITE_ENABLE_API_MOCK=true npm run dev:client` and open `/tv-app/tv-shows/1429`. Select a season to see its episode titles, air dates, and ratings beside the season list; seasons with no rated episodes keep their season cards but omit the episode grid. The [client fixture](./app/__fixtures__/episodeRatings.json) contains sample titles, scores, an unrated episode, and an upcoming episode.
 
 **Environment variables:**
 

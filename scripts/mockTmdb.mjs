@@ -54,6 +54,15 @@ const server = createServer((request, response) => {
                 episodes: [
                     { episode_number: 1, name: 'The North Remembers', air_date: null, vote_average: 0, vote_count: 0 },
                     { episode_number: 2, name: 'The Night Lands', air_date: '2099-01-01', vote_average: 0, vote_count: 0 },
+                    { episode_number: 10, name: 'Valar Morghulis', air_date: '2012-06-03', vote_average: 8.4, vote_count: 100 },
+                ],
+            });
+        }
+        if (season === '4') {
+            return send(200, {
+                episodes: [
+                    { episode_number: 1, name: 'The Garden of Bones', air_date: '2012-04-22', vote_average: 0, vote_count: 0 },
+                    { episode_number: 2, name: 'The Ghost of Harrenhal', air_date: '2012-04-29', vote_average: 0, vote_count: 0 },
                 ],
             });
         }
