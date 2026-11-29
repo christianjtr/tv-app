@@ -7,6 +7,7 @@ describe('tvshowDetailedMapper', () => {
         const mapped = tvshowDetailedMapper(tvShowDetailed as unknown as TMDBTVShowDetailed);
         const season = tvShowDetailed.seasons[0];
 
+        expect(mapped.images.w1280).toBe(`https://example.org/w1280${tvShowDetailed.backdrop_path}`);
         expect(mapped.seasons[0].images.w300).toBe(`https://example.org/w300${season.poster_path}`);
         expect(mapped.seasons[0].images.w300).not.toBe(mapped.images.w300);
     });

@@ -48,7 +48,7 @@ const SliderImage: React.FC<SliderImageProps> = (props: SliderImageProps): React
                 <div className="hero-slider__container">
                     {imageSources.map((item, key) => (
                         <div className="hero-slider__slide" data-cy="hero-slide" key={`image_item_${key}`}>
-                            <img src={item.source} alt={`${item.title} backdrop`} data-cy="hero-image" />
+                            <img src={item.source} alt={`${item.title} backdrop`} data-cy="hero-image" loading={key === 0 ? 'eager' : 'lazy'} />
                             <div className="hero-caption">
                                 <p className="hero-caption__title" data-cy="hero-title">
                                     {item.title}

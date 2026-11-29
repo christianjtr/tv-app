@@ -23,6 +23,13 @@ describe('Home view page navigation', () => {
                     .then((title) => cy.get('[data-cy="hero-image"]').should('have.attr', 'alt', `${title} backdrop`));
                 cy.get('[data-cy="hero-description"]').should('not.exist');
             });
+
+        cy.get('[data-cy="hero-image"]')
+            .should('have.length', 40)
+            .each(($image, index) => {
+                expect($image.attr('src')).to.include('/w1280/');
+                expect($image.attr('loading')).to.equal(index === 0 ? 'eager' : 'lazy');
+            });
     });
 
     it('navigates spatially using all arrow keys', () => {

@@ -22,6 +22,7 @@ export const tvshowMapper = (source: TMDB.TVShow): TVShow => {
         rating: vote_average,
         images: {
             original: `${baseImgURL}/original${backdrop_path}`,
+            w1280: backdrop_path ? `${baseImgURL}/w1280${backdrop_path}` : '',
             w185: poster_path ? `${baseImgURL}/w185${poster_path}` : 'https://placehold.co/185',
             w300: poster_path ? `${baseImgURL}/w300${poster_path}` : 'https://placehold.co/300',
             w500: poster_path ? `${baseImgURL}/w500${poster_path}` : 'https://placehold.co/500',
@@ -57,6 +58,7 @@ export const tvshowDetailedMapper = (source: TMDB.TVShowDetailed): TVShowDetaile
         rating: vote_average,
         images: {
             original: `${baseImgURL}/original${backdrop_path}`,
+            w1280: backdrop_path ? `${baseImgURL}/w1280${backdrop_path}` : '',
             w185: poster_path ? `${baseImgURL}/w185${poster_path}` : 'https://placehold.co/185',
             w300: poster_path ? `${baseImgURL}/w300${poster_path}` : 'https://placehold.co/300',
             w500: poster_path ? `${baseImgURL}/w500${poster_path}` : 'https://placehold.co/500',
