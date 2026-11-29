@@ -9,11 +9,28 @@ RUN test "$(npm --version)" = "11.20.0" && npm ci
 COPY packages/shared-types packages/shared-types
 RUN npm run build:shared-types
 
-ARG SERVER_PORT=3001
-ENV SERVER_PORT=${SERVER_PORT}
-
 COPY server server
 WORKDIR /workspace/server
 RUN npm run build
+
+WORKDIR /workspace
+# shortcut: retains other workspaces' production dependencies; isolate the server install if image size warrants it.
+RUN npm prune --omit=dev --ignore-scripts
+
+FROM node:26.13.1-slim AS server
+
+WORKDIR /workspace
+COPY --from=builder /workspace/node_modules ./node_modules
+COPY --from=builder /workspace/server/node_modules ./server/node_modules
+COPY --from=builder /workspace/server/package.json ./server/package.json
+COPY --from=builder /workspace/server/swagger.api.specs.yml ./server/swagger.api.specs.yml
+COPY --from=builder /workspace/server/dist ./server/dist
+COPY --from=builder /workspace/packages/shared-types/package.json ./packages/shared-types/package.json
+COPY --from=builder /workspace/packages/shared-types/dist ./packages/shared-types/dist
+
+ARG SERVER_PORT=3001
+ENV SERVER_PORT=${SERVER_PORT}
 EXPOSE ${SERVER_PORT}
+
+WORKDIR /workspace/server
 CMD ["node", "dist/bundle.js"]

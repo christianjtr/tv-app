@@ -1,12 +1,4 @@
-import fetch, { Response } from 'node-fetch';
 import HTTPClient, { UpstreamError } from '../../../../src/apis/tmdb/httpClient';
-
-jest.mock('node-fetch', () => ({
-    __esModule: true,
-    default: jest.fn(),
-}));
-
-const mockedFetch = fetch as jest.MockedFunction<typeof fetch>;
 
 describe('TMDB HTTP client', () => {
     afterEach(() => {
@@ -16,6 +8,7 @@ describe('TMDB HTTP client', () => {
 
     it('parses successful JSON and applies a request deadline', async () => {
         const timeout = jest.spyOn(AbortSignal, 'timeout');
+        const mockedFetch = jest.spyOn(globalThis, 'fetch');
         const body = { page: 1, results: [] };
         mockedFetch.mockResolvedValue({
             ok: true,
@@ -30,16 +23,16 @@ describe('TMDB HTTP client', () => {
     });
 
     it('normalizes non-success HTTP responses', async () => {
-        const resume = jest.fn();
-        mockedFetch.mockResolvedValue({ ok: false, status: 503, body: { resume } } as unknown as Response);
+        const cancel = jest.fn().mockResolvedValue(undefined);
+        jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 503, body: { cancel } } as unknown as Response);
 
         await expect(HTTPClient.get('/search/movie')).rejects.toBeInstanceOf(UpstreamError);
-        expect(resume).toHaveBeenCalled();
+        expect(cancel).toHaveBeenCalled();
     });
 
     it('normalizes network failures', async () => {
         const log = jest.spyOn(console, 'error').mockImplementation();
-        mockedFetch.mockRejectedValue(new Error('request failed for https://api.example.org/search?query=private'));
+        jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('request failed for https://api.example.org/search?query=private'));
 
         await expect(HTTPClient.get('/search/movie')).rejects.toBeInstanceOf(UpstreamError);
         expect(log).toHaveBeenCalledWith('[HTTPCLIENT][TMDB][ERROR]', 'Error');

@@ -208,7 +208,7 @@ The production frontend is a static Vite build published to the `demo` branch fo
 
 - Production Dockerfiles account for npm workspaces and shared types.
 - The frontend production image serves the static Vite build from Nginx.
-- The server production image runs the esbuild bundle on Node.js.
+- The server production image runs the esbuild bundle with pruned production dependencies on Node.js.
 - Docker Compose files support local development and production builds.
     - Use the tier-specific env files described above.
 

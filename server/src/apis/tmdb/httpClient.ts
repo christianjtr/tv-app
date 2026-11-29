@@ -1,4 +1,3 @@
-import fetch from 'node-fetch';
 import { TMDB_API_CONFIGURATION } from './configuration';
 
 const baseURL = `${TMDB_API_CONFIGURATION.TMDB_BASE_URL}/${TMDB_API_CONFIGURATION.TMDB_API_VERSION}`;
@@ -30,7 +29,7 @@ export default {
             });
 
             if (!response.ok) {
-                response.body.resume();
+                await response.body?.cancel();
                 throw new UpstreamError();
             }
 
