@@ -2,11 +2,36 @@ import { stringify } from 'qs';
 
 // COMMENT: Just an example on how to do a e2e test within the client-side app...
 
-describe('Search view page', () => {
+describe('Global search', () => {
     const query = '__SOME__TV__PROGRAM__';
 
-    it('should visit search page', () => {
+    it('opens from the header, searches, and keeps results tied to the query URL', () => {
+        cy.visit(Cypress.expose('APP_HOME_URL'));
+        cy.get('[data-testid="btn_search"]').click().should('have.attr', 'aria-expanded', 'true');
+        cy.get('[data-cy="search_input"]').should('be.focused').type(`${query}{enter}`);
+        cy.location('pathname').should('eq', '/tv-app/search');
+        cy.location('search').should('eq', `?query=${query}`);
+        cy.get('[data-cy="tv-program-rail-item"]').should('have.length', 1).and('contain.text', 'Game of Thrones');
+    });
+
+    it('closes with Escape and returns focus to the search control', () => {
+        cy.visit(Cypress.expose('APP_HOME_URL'));
+        cy.get('[data-testid="btn_search"]').click();
+        cy.get('[data-cy="search_input"]').should('be.focused').type('{esc}');
+        cy.get('[data-testid="btn_search"]').should('have.attr', 'aria-expanded', 'false').and('be.focused');
+        cy.get('[data-cy="search_input"]').should('not.be.visible');
+
+        cy.get('[data-testid="btn_search"]').click();
+        cy.get('[data-cy="search_input"]').type('draft');
+        cy.get('[aria-label="Close search"]').click();
+        cy.get('[data-testid="btn_search"]').should('have.attr', 'aria-expanded', 'false').and('be.focused');
+        cy.get('[data-cy="search_input"]').should('not.be.visible');
+    });
+
+    it('can visit the search results route without a query', () => {
         cy.visit(Cypress.expose('APP_SEARCH_URL'));
+        cy.get('h1').should('contain.text', 'Search results');
+        cy.get('[role="status"]').should('contain.text', 'Open search in the header');
     });
 
     it('restores a deep link redirected by GitHub Pages', () => {
@@ -17,6 +42,11 @@ describe('Search view page', () => {
 
         cy.location('pathname').should('eq', '/tv-app/search');
         cy.location('search').should('eq', `?query=${query}`);
+        cy.get('[data-testid="btn_search"]').should('have.attr', 'aria-expanded', 'true');
+        cy.get('[data-cy="search_input"]').should('have.value', query);
+        cy.document().should((document) => {
+            expect(document.activeElement).not.to.equal(document.getElementById('global-search-input'));
+        });
         cy.get('[data-cy="tv-program-rail-item"]').should('have.length', 1).and('contain.text', 'Game of Thrones');
     });
 
@@ -42,22 +72,16 @@ describe('Search view page', () => {
         cy.contains('undefined min.').should('not.exist');
     });
 
-    it('should search a tv program correctly', () => {
-        cy.visit(Cypress.expose('APP_SEARCH_URL'));
-
-        cy.get('[data-cy="search_input"]').type(query);
-        cy.get('[data-cy="btn_search"]').click();
-        cy.url().should('include', stringify({ query }));
-        cy.get('[data-cy="tv-program-rail-item"]').should('have.length', 1).and('contain.text', 'Game of Thrones');
-    });
-
     it('should search a tv program correctly and navigate to program detail', () => {
         const urlPattern = Cypress.expose('APP_DETAIL_URL_REGEX_PATTERN');
 
-        cy.visit(Cypress.expose('APP_SEARCH_URL'));
-
-        cy.get('[data-cy="search_input"]').type(query);
-        cy.get('[data-cy="btn_search"]').click();
+        cy.visit(Cypress.expose('APP_HOME_URL'));
+        cy.get('[data-testid="btn_search"]').click();
+        cy.get('[data-cy="search_input"]').type(`${query}{enter}`);
+        cy.get('[data-cy="tv-program-rail-item"]').should('have.length', 1);
+        cy.get('[data-cy="search_input"]').focus();
+        cy.press('ArrowDown');
+        cy.focused().should('have.attr', 'data-cy', 'tv-program-rail-item');
         cy.get('[data-cy="tv-program-rail-item"]')
             .first()
             .click()
@@ -70,17 +94,43 @@ describe('Search view page', () => {
             expect($poster[0].getBoundingClientRect().width).to.be.greaterThan(310);
             expect(getComputedStyle($poster[0]).filter).to.not.equal('none');
         });
+        cy.go('back');
+        cy.location('pathname').should('eq', '/tv-app/search');
+        cy.get('[data-cy="search_input"]').should('have.value', query);
+        cy.get('[data-cy="tv-program-rail-item"]').should('contain.text', 'Game of Thrones');
     });
 
     it('follows search query changes from browser history and rejects unmatched queries', () => {
-        cy.visit(Cypress.expose('APP_SEARCH_URL'));
-        cy.get('[data-cy="search_input"]').type(query);
-        cy.get('[data-cy="btn_search"]').click();
+        cy.intercept('GET', '**/api/movies/search*', { body: { page: 1, results: [] } });
+        cy.intercept('GET', '**/api/tv-shows/search*', (request) => {
+            const results =
+                request.query.query === '__NO_MATCH__'
+                    ? []
+                    : [
+                          {
+                              id: 1399,
+                              name: 'Game of Thrones',
+                              description: '',
+                              firstAirDate: '2011-04-17',
+                              rating: 8.5,
+                              images: {
+                                  original: '',
+                                  w185: 'https://example.org/game-of-thrones.jpg',
+                                  w300: 'https://example.org/game-of-thrones.jpg',
+                                  w500: 'https://example.org/game-of-thrones.jpg',
+                              },
+                          },
+                      ];
+            request.reply({ body: { page: 1, results } });
+        });
+
+        cy.visit(Cypress.expose('APP_HOME_URL'));
+        cy.get('[data-testid="btn_search"]').click();
+        cy.get('[data-cy="search_input"]').type(`${query}{enter}`);
         cy.get('[data-cy="tv-program-rail-item"]').should('have.length', 1).and('contain.text', 'Game of Thrones');
 
-        cy.get('[data-cy="search_input"]').type('__NO_MATCH__');
-        cy.get('[data-cy="btn_search"]').click();
-        cy.get('[data-cy="tv-program-rail-item"]').should('not.exist');
+        cy.get('[data-cy="search_input"]').clear().type('__NO_MATCH__{enter}');
+        cy.get('[role="status"]').should('contain.text', 'No matches found');
 
         cy.go('back');
         cy.url().should('include', stringify({ query }));

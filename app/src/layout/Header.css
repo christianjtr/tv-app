@@ -78,9 +78,87 @@
     color: #fff;
 }
 
+.site-search-control {
+    align-items: center;
+    display: flex;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.site-search__trigger {
+    border: 1px solid #504a5e;
+}
+
+.site-search__trigger[aria-expanded='true'] {
+    border-color: #a78bfa;
+    color: #fff;
+}
+
 .site-navigation__link:focus-visible {
     outline: 3px solid #f472b6;
     outline-offset: 3px;
+}
+
+.site-search {
+    align-items: center;
+    background: #151720;
+    border: 1px solid #7042e8;
+    border-radius: 999px;
+    display: flex;
+    min-width: 0;
+    padding: 0.2rem 0.25rem 0.2rem 0.85rem;
+    width: clamp(11rem, 25vw, 22rem);
+}
+
+.site-search[hidden] {
+    display: none;
+}
+
+.site-search input {
+    background: transparent;
+    border: 0;
+    color: #f7f5fb;
+    flex: 1;
+    font: inherit;
+    min-height: 2.45rem;
+    min-width: 0;
+    outline: none;
+    width: 100%;
+}
+
+.site-search input::placeholder {
+    color: #aaa6b5;
+    opacity: 1;
+}
+
+.site-search__close {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    color: #c0bdce;
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 2.45rem;
+    justify-content: center;
+    width: 2.45rem;
+}
+
+.site-search__close:hover {
+    background: rgb(255 255 255 / 10%);
+    color: #fff;
+}
+
+.site-search__close svg {
+    height: 1rem;
+    stroke-width: 2;
+    width: 1rem;
+}
+
+.site-search__close:focus-visible {
+    outline: 3px solid #c4b5fd;
+    outline-offset: 2px;
 }
 
 @media (max-width: 480px) {
@@ -92,6 +170,29 @@
     .site-navigation__link {
         gap: 0.4rem;
         padding-inline: 0.8rem;
+    }
+
+    .site-header--search-open .site-brand {
+        display: none;
+    }
+
+    .site-header--search-open .site-header__inner {
+        justify-content: flex-end;
+    }
+
+    .site-header--search-open .site-navigation,
+    .site-header--search-open .site-search-control {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .site-header--search-open .site-navigation {
+        justify-content: flex-end;
+    }
+
+    .site-header--search-open .site-search {
+        flex: 1;
+        width: auto;
     }
 }
 
