@@ -28,7 +28,7 @@ const Home: React.FC = (): React.ReactElement => {
             ...acc,
             ...obj.source.map((property) => {
                 return {
-                    source: property.images?.original,
+                    source: property.images?.w1280 ?? property.images?.original,
                     title: property?.title || property?.name,
                 };
             }),

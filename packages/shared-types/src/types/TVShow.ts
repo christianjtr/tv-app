@@ -6,6 +6,7 @@ export type TVShow = {
     rating: number;
     images: {
         original: string;
+        w1280?: string;
         w185: string;
         w300: string;
         w500: string;
