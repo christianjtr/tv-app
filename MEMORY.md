@@ -59,7 +59,7 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 
 ## Handoff
 
-- **Current:** `docs/stage3-product-ux-decisions`, based on `origin/main` at `d7876ed`. PR #35 is merged; README and ADRs are present on `main`. This branch records the Stage 3 product decisions and updates the handoff.
+- **Current:** `feat/global-search`, based on `origin/main` at `f55ae14`. PR #36 is merged. This scope moves search into the expandable global header and retains `/search?query=…` for results.
 - **Responsive detail:** narrow screens replace the regular season cards with a native selector and a thumbnail of the active season; selection carries over when resizing. The full-bleed detail hero uses the main content width so a vertical scrollbar does not cause horizontal overflow. [Cypress](app/cypress/e2e/EpisodeRatings.cy.ts) covers both layouts and simulates the space reserved by a classic scrollbar.
-- **Checks:** documentation scope only. `curl` returned HTTP 200 for Render `/api/docs/` on 2026-11-29. No application tests were rerun. F17 remains open pending authenticated GitHub access. The live TMDB episode-rating comparison is still open; see ADR 0003.
-- **Next:** maintainer review and merge of this docs scope. Disposition F17 with authenticated GitHub access before product implementation; then start `feat/global-search` from the latest `origin/main` after authorization.
+- **Checks:** app lint, production build, and 30 client unit tests pass. All 15 Cypress tests now pass in Chrome 158 after the maintainer freed `localhost:3000`. The unit suite logs an empty-image-`src` warning from `TVProgramRail.spec.tsx`; this scope does not change that component. F17 remains open because `gh auth status` reports no authenticated host. Episode-rating parity remains open; see ADR 0003.
+- **Next:** maintainer review, commit, and merge of `feat/global-search`; wait for the maintainer's instruction before starting `feat/browse-catalog`. The maintainer handles commits and merges. F17 remains a separate pending verification.
