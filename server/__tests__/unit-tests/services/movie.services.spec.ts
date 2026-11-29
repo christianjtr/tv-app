@@ -1,4 +1,5 @@
 import { mockedServices } from '../../../__mocks__/services/mockedServices';
+import type { CacheServiceInterface } from '../../../src/services/cache.services';
 import { MovieServices } from '../../../src/services';
 import TVShowServices from '../../../src/services/tvshow.services';
 
@@ -14,6 +15,12 @@ jest.mock('../../../src/services/cache.services', () => ({
 // COMMENT: Just an example on how to test a service within the server tier of the app...
 
 describe('Movie services', () => {
+    beforeEach(() => {
+        const cacheService = mockedServices().cacheServiceMock;
+        cacheService.generateKey = jest.fn((values: string[]) => `__CACHED__${values.join('_')}`);
+        cacheService.retrieveOrLoad = jest.fn((_key: string, load: () => Promise<unknown>) => load()) as CacheServiceInterface['retrieveOrLoad'];
+    });
+
     afterEach(() => {
         jest.resetAllMocks();
     });
@@ -27,9 +34,11 @@ describe('Movie services', () => {
         const response = await MovieServices.search(criteria);
 
         expect(mockedServices().cacheServiceMock.generateKey).toHaveBeenCalledWith(['movie', 'search', `criteria:${criteria}`]);
-        expect(mockedServices().cacheServiceMock.retrieveDatFromCache).toHaveBeenCalled();
+        expect(mockedServices().cacheServiceMock.retrieveOrLoad).toHaveBeenCalledWith(
+            `__CACHED__movie_search_criteria:${criteria}`,
+            expect.any(Function)
+        );
         expect(mockedServices().tmdbAPIMock.services.MovieServices.search).toHaveBeenCalledWith(criteria);
-        expect(mockedServices().cacheServiceMock.performCacheStorage).toHaveBeenCalled();
         expect(response).toEqual({
             page: expect.any(Number),
             results: expect.any(Array),
@@ -38,15 +47,12 @@ describe('Movie services', () => {
 
     it('[search] :: should get movies from cache service', async () => {
         const criteria = '__SEARCH_CRITERIA__';
-        mockedServices().cacheServiceMock.retrieveDatFromCache = jest.fn().mockReturnValue({ page: 1, results: [] });
+        mockedServices().cacheServiceMock.retrieveOrLoad = jest.fn().mockResolvedValue({ page: 1, results: [] });
 
         const response = await MovieServices.search(criteria);
 
         expect(mockedServices().cacheServiceMock.generateKey).toHaveBeenCalledWith(['movie', 'search', `criteria:${criteria}`]);
-        expect(mockedServices().cacheServiceMock.retrieveDatFromCache).toHaveBeenCalled();
-
-        expect(mockedServices().tmdbAPIMock.services.MovieServices.search).not.toHaveBeenCalledWith(criteria);
-        expect(mockedServices().cacheServiceMock.performCacheStorage).not.toHaveBeenCalled();
+        expect(mockedServices().tmdbAPIMock.services.MovieServices.search).not.toHaveBeenCalled();
         expect(response).toEqual({
             page: expect.any(Number),
             results: expect.any(Array),
@@ -65,7 +71,6 @@ describe('Movie services', () => {
 
     it('uses different cache keys for movie and TV searches', async () => {
         const criteria = '__SAME_CRITERIA__';
-        mockedServices().cacheServiceMock.retrieveDatFromCache = jest.fn().mockReturnValue(undefined);
         mockedServices().tmdbAPIMock.services.MovieServices.search = jest.fn().mockResolvedValue({ page: 1, results: [] });
         mockedServices().tmdbAPIMock.services.TVShowServices.search = jest.fn().mockResolvedValue({ page: 1, results: [] });
 
@@ -74,5 +79,6 @@ describe('Movie services', () => {
 
         expect(mockedServices().cacheServiceMock.generateKey).toHaveBeenNthCalledWith(1, ['movie', 'search', `criteria:${criteria}`]);
         expect(mockedServices().cacheServiceMock.generateKey).toHaveBeenNthCalledWith(2, ['tv-show', 'search', `criteria:${criteria}`]);
+        expect(mockedServices().cacheServiceMock.retrieveOrLoad).toHaveBeenCalledTimes(2);
     });
 });

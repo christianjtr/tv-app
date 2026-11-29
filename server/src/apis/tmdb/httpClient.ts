@@ -36,7 +36,7 @@ export default {
 
             return (await response.json()) as T;
         } catch (error) {
-            console.error('[HTTPCLIENT][TMDB][ERROR]', error);
+            console.error('[HTTPCLIENT][TMDB][ERROR]', error instanceof Error ? error.name : typeof error);
             if (error instanceof UpstreamError) throw error;
             throw new UpstreamError();
         }

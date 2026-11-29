@@ -1,9 +1,10 @@
 import qs from 'qs';
 import Joi from 'joi';
 import { EpisodeRating } from '@tv-app-packages/shared-types';
-import HTTPClient, { UpstreamError } from '../httpClient';
+import HTTPClient from '../httpClient';
 import { TVShow } from '../types/TVShow';
 import { TVShowDetailed } from '../types/TVShowDetailed';
+import validateTMDBResponse, { tvShowDetailsSchema, tvShowListSchema } from '../responseValidation';
 
 export interface TVShowServiceInterface {
     search: (criteria: string) => Promise<{ page: number; results: TVShow[] }>;
@@ -40,8 +41,8 @@ export default {
     search: async (criteria: string): Promise<{ page: number; results: TVShow[] }> => {
         try {
             const queryString = qs.stringify({ query: criteria }, { format: 'RFC1738' });
-            const results = await HTTPClient.get<{ page: number; results: TVShow[] }>(`/search/tv?${queryString}`);
-            return results;
+            const results = await HTTPClient.get<unknown>(`/search/tv?${queryString}`);
+            return validateTMDBResponse<{ page: number; results: TVShow[] }>(results, tvShowListSchema);
         } catch (error) {
             console.error('[TMDB API][TV SHOW][ERROR] ::: search', error);
             throw error;
@@ -49,8 +50,8 @@ export default {
     },
     searchById: async (id: number | string): Promise<TVShowDetailed> => {
         try {
-            const result = await HTTPClient.get<TVShowDetailed>(`/tv/${id}`);
-            return result;
+            const result = await HTTPClient.get<unknown>(`/tv/${id}`);
+            return validateTMDBResponse<TVShowDetailed>(result, tvShowDetailsSchema);
         } catch (error) {
             console.error('[TMDB API][TV SHOW][ERROR] ::: searchById', error);
             throw error;
@@ -58,10 +59,7 @@ export default {
     },
     getEpisodeRatings: async (id: number, seasonNumber: number): Promise<EpisodeRating[]> => {
         const result = await HTTPClient.get<unknown>(`/tv/${id}/season/${seasonNumber}`);
-        const { error, value } = seasonRatingsSchema.validate(result, { convert: false });
-        if (error || !value) throw new UpstreamError();
-
-        const { episodes } = value as { episodes: TMDBEpisodeRating[] };
+        const { episodes } = validateTMDBResponse<{ episodes: TMDBEpisodeRating[] }>(result, seasonRatingsSchema);
         return episodes.map((episode) => ({
             episodeNumber: episode.episode_number,
             name: episode.name?.trim() || `Episode ${episode.episode_number}`,

@@ -32,8 +32,7 @@ tmdbAPIMock.services = {
 };
 
 cacheServiceMock.generateKey = jest.fn();
-cacheServiceMock.retrieveDatFromCache = jest.fn();
-cacheServiceMock.performCacheStorage = jest.fn();
+cacheServiceMock.retrieveOrLoad = jest.fn((_key: string, load: () => Promise<unknown>) => load()) as CacheServiceInterface['retrieveOrLoad'];
 
 movieServiceMock.search = jest.fn().mockResolvedValue(movies);
 movieServiceMock.searchById = jest.fn();

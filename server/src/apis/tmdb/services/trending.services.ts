@@ -3,6 +3,7 @@ import { default as HTTPClient } from '../httpClient';
 import { Movie } from '../types/Movie';
 import { TVShow } from '../types/TVShow';
 import { TimeWindow } from '../types/TimeWindow';
+import validateTMDBResponse, { movieListSchema, tvShowListSchema } from '../responseValidation';
 
 export interface TrendingServiceInterface {
     getTrendingMovies: (timeWindow: TimeWindow, language?: string) => Promise<{ page: number; results: Movie[] }>;
@@ -14,8 +15,8 @@ export default {
         try {
             const queryString = language ? `?${qs.stringify({ language })}` : '';
 
-            const trendingMovies = await HTTPClient.get<{ page: number; results: Movie[] }>(`/trending/movie/${timeWindow}${queryString}`);
-            return trendingMovies;
+            const trendingMovies = await HTTPClient.get<unknown>(`/trending/movie/${timeWindow}${queryString}`);
+            return validateTMDBResponse<{ page: number; results: Movie[] }>(trendingMovies, movieListSchema);
         } catch (error) {
             console.error('[TMDB API][ERROR] ::: getTrendingMovies', error);
             throw error;
@@ -25,8 +26,8 @@ export default {
         try {
             const queryString = language ? `?${qs.stringify({ language })}` : '';
 
-            const trendingTVShows = await HTTPClient.get<{ page: number; results: TVShow[] }>(`/trending/tv/${timeWindow}${queryString}`);
-            return trendingTVShows;
+            const trendingTVShows = await HTTPClient.get<unknown>(`/trending/tv/${timeWindow}${queryString}`);
+            return validateTMDBResponse<{ page: number; results: TVShow[] }>(trendingTVShows, tvShowListSchema);
         } catch (error) {
             console.error('[TMDB API][ERROR] ::: getTrendingTVShows', error);
             throw error;
