@@ -2,22 +2,6 @@ import 'cypress-wait-until';
 
 // COMMENT: Just an example on how to do a e2e test within the client-side app...
 
-const getVisibleRailCards = (rail: HTMLElement) => {
-    const viewport = rail.querySelector<HTMLElement>('.program-rail__viewport');
-    if (!viewport) return [];
-
-    const viewportRect = viewport.getBoundingClientRect();
-    return Array.from(rail.querySelectorAll<HTMLElement>('[data-cy="tv-program-rail-item"]'))
-        .map((card) => ({ label: card.getAttribute('aria-label') ?? '', rect: card.getBoundingClientRect() }))
-        .filter(({ rect }) => rect.right > viewportRect.left && rect.left < viewportRect.right)
-        .sort((a, b) => a.rect.left - b.rect.left);
-};
-
-const getRailPositionSignature = (rail: HTMLElement): string =>
-    getVisibleRailCards(rail)
-        .map(({ label, rect }) => `${label}:${rect.left.toFixed(1)}:${rect.right.toFixed(1)}`)
-        .join('|');
-
 describe('Home view page navigation', () => {
     it('should visit home page', () => {
         cy.visit(Cypress.expose('APP_HOME_URL'));
@@ -26,9 +10,9 @@ describe('Home view page navigation', () => {
             const { left, right, width } = $hero[0].getBoundingClientRect();
             const pageDocument = $hero[0].ownerDocument;
 
-            expect(width).to.be.closeTo(Cypress.config('viewportWidth'), 1);
-            expect(left).to.be.at.most(0);
-            expect(right).to.be.at.least(pageDocument.documentElement.clientWidth);
+            expect(width).to.be.closeTo(pageDocument.documentElement.clientWidth, 1);
+            expect(left).to.be.closeTo(0, 1);
+            expect(right).to.be.closeTo(pageDocument.documentElement.clientWidth, 1);
         });
 
         cy.get('[data-cy="hero-slide"]')
@@ -164,37 +148,36 @@ describe('Home view page navigation', () => {
         cy.get('#movies [data-cy="rail-prev"]').should('be.visible').and('have.attr', 'aria-label', 'Previous Trending movies');
         cy.get('#movies [data-cy="rail-next"]').should('be.visible').and('have.attr', 'aria-label', 'Next Trending movies');
 
-        const waitForRailToSettle = (): void => {
-            let previousPosition: string | undefined;
-            let stableSamples = 0;
-            cy.get('#movies').should(($rail) => {
-                const currentPosition = getRailPositionSignature($rail[0]);
-                stableSamples = currentPosition === previousPosition ? stableSamples + 1 : 0;
-                previousPosition = currentPosition;
-                expect(stableSamples).to.be.at.least(2);
+        const expectLeadingPoster = (index: number): void => {
+            cy.get('#movies-viewport').should(($viewport) => {
+                const viewport = $viewport[0].getBoundingClientRect();
+                const poster = $viewport.find('[data-cy="tv-program-rail-item"]').eq(index)[0];
+                expect(poster, `poster ${index + 1}`).to.exist;
+                const { left, right } = poster.getBoundingClientRect();
+                // The leading poster covers this point even when the loop exposes a sliver of its neighbor.
+                const leadingPoint = viewport.left + viewport.width / 4;
+                expect(left, `poster ${index + 1} starts before the leading point`).to.be.lessThan(leadingPoint);
+                expect(right, `poster ${index + 1} ends after the leading point`).to.be.greaterThan(leadingPoint);
             });
         };
 
-        let initialTitles: string[] = [];
-        cy.get('#movies').then(($rail) => {
-            initialTitles = getVisibleRailCards($rail[0]).map(({ label }) => label);
-            expect(initialTitles).not.to.be.empty;
-        });
+        expectLeadingPoster(0);
         cy.get('#movies [data-cy="rail-next"]').click();
-        waitForRailToSettle();
-        cy.get('#movies').then(($rail) => {
-            const nextTitles = getVisibleRailCards($rail[0]).map(({ label }) => label);
-            expect(nextTitles).not.to.deep.equal(initialTitles);
-        });
+        expectLeadingPoster(1);
         cy.get('#movies [data-cy="rail-prev"]').click();
-        waitForRailToSettle();
-        cy.get('#movies').should(($rail) => {
-            const previousTitles = getVisibleRailCards($rail[0]).map(({ label }) => label);
-            expect(previousTitles).to.deep.equal(initialTitles);
-        });
+        expectLeadingPoster(0);
 
         cy.document().should((document) => {
-            expect(document.documentElement.scrollWidth).to.be.at.most(document.documentElement.clientWidth);
+            const { clientWidth, scrollWidth } = document.documentElement;
+            expect(scrollWidth, 'page width').to.equal(clientWidth);
+        });
+
+        // Simulate the space used by a classic scrollbar on browsers with overlay scrollbars.
+        cy.get('main').invoke('css', 'width', 'calc(100% - 15px)');
+        cy.get('main').should(($main) => {
+            const content = $main[0].getBoundingClientRect();
+            const hero = $main.find('[data-cy="hero-slider"]')[0].getBoundingClientRect();
+            expect(hero.right, 'hero right edge with reserved scrollbar space').to.be.closeTo(content.right, 1);
         });
     });
 });
