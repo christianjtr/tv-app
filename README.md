@@ -21,7 +21,7 @@ Proof of concept aimed at putting into practice an e2e development cycle for an 
 
 -   Create an application that displays **trending films and TV shows** in two rails.
 -   Integrate the **The Movie DB API (TMDB)** to the application.
--   Support browsing poster rails with keyboard arrows, visible carousel controls, and pointer/touch dragging.
+-   Support an accessible, compact featured-title carousel and poster rails with keyboard controls, pointer/touch input, and reduced-motion support.
 -   Implement a CI/CD process using **GitHub Actions, Docker, and a Cloud application hosting service.**
 
     #### The movie DB API:

@@ -4,7 +4,50 @@ main:has(.hero-slider) {
 
 .hero-slider {
     margin-left: calc(50% - 50cqw);
+    position: relative;
     width: 100cqw;
+}
+
+.hero-slider__controls {
+    align-items: center;
+    bottom: clamp(2rem, 3vw, 2.5rem);
+    display: flex;
+    gap: 0.5rem;
+    position: absolute;
+    right: clamp(1rem, 7vw, 7rem);
+    z-index: 2;
+}
+
+.hero-slider__control {
+    align-items: center;
+    backdrop-filter: blur(10px);
+    background: rgb(8 8 13 / 82%);
+    border: 1px solid rgb(247 245 251 / 55%);
+    border-radius: 999px;
+    color: #f7f5fb;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    gap: 0.4rem;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0 0.75rem;
+}
+
+.hero-slider__control svg {
+    height: 1rem;
+    width: 1rem;
+}
+
+.hero-slider__control:focus-visible {
+    outline: 3px solid #f7a8d4;
+    outline-offset: 3px;
+}
+
+.hero-slider__control:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
 }
 
 .hero-slider__viewport {
@@ -68,7 +111,12 @@ main:has(.hero-slider) {
 @media screen and (max-width: 640px) {
     .hero-caption {
         max-width: 90%;
-        margin-bottom: 4rem;
+        margin-bottom: 5rem;
         margin-left: 1.25rem;
+    }
+
+    .hero-slider__controls {
+        gap: 0.35rem;
+        right: 1rem;
     }
 }

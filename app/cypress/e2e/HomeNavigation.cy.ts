@@ -15,14 +15,12 @@ describe('Home view page navigation', () => {
             expect(right).to.be.closeTo(pageDocument.documentElement.clientWidth, 1);
         });
 
-        cy.get('[data-cy="hero-slide"]')
-            .first()
-            .within(() => {
-                cy.get('[data-cy="hero-title"]')
-                    .invoke('text')
-                    .then((title) => cy.get('[data-cy="hero-image"]').should('have.attr', 'alt', `${title} backdrop`));
-                cy.get('[data-cy="hero-description"]').should('not.exist');
-            });
+        cy.get('[data-cy="hero-slide"][aria-hidden="false"]').should('have.length', 1);
+        cy.get('[data-cy="hero-slide"][aria-hidden="true"]').should('have.length', 39);
+        cy.get('[data-cy="hero-title"]').first().should('not.be.empty');
+        cy.get('[data-cy="hero-image"]').each(($image) => {
+            expect($image.attr('alt')).to.equal('');
+        });
 
         cy.get('[data-cy="hero-image"]')
             .should('have.length', 40)
@@ -30,6 +28,64 @@ describe('Home view page navigation', () => {
                 expect($image.attr('src')).to.include('/w1280/');
                 expect($image.attr('loading')).to.equal(index === 0 ? 'eager' : 'lazy');
             });
+    });
+
+    it('offers accessible controls for the featured titles carousel', () => {
+        cy.visit(Cypress.expose('APP_HOME_URL'));
+        cy.get('[data-cy="hero-next"]').should('be.visible').and('have.attr', 'aria-label', 'Next featured title');
+        cy.get('[data-cy="hero-prev"]').should('be.visible').and('have.attr', 'aria-label', 'Previous featured title');
+        cy.get('[data-cy="hero-autoplay"]').should('be.visible').and('have.attr', 'aria-label', 'Pause featured titles');
+
+        cy.get('[data-cy="hero-slide"][aria-hidden="false"] [data-cy="hero-title"]')
+            .invoke('text')
+            .then((firstTitle) => {
+                cy.get('[data-cy="hero-next"]').click();
+                cy.get('[data-cy="hero-slide"][aria-hidden="false"] [data-cy="hero-title"]').should(($title) => {
+                    expect($title.text().trim()).not.to.equal(firstTitle.trim());
+                });
+                cy.get('[data-cy="hero-prev"]').click();
+                cy.get('[data-cy="hero-slide"][aria-hidden="false"] [data-cy="hero-title"]').should('have.text', firstTitle);
+            });
+    });
+
+    it('pauses rotation on keyboard focus and provides explicit play/pause controls', () => {
+        cy.visit(Cypress.expose('APP_HOME_URL'));
+        cy.get('[data-cy="hero-track"]').should('have.attr', 'aria-live', 'off');
+        cy.get('[data-testid="btn_browse"]').focus();
+        cy.get('[data-cy="hero-next"]').focus();
+        cy.get('[data-cy="hero-track"]').should('have.attr', 'aria-live', 'polite');
+
+        cy.get('[data-cy="hero-autoplay"]').click().should('have.attr', 'aria-label', 'Play featured titles');
+        cy.get('[data-cy="hero-track"]').should('have.attr', 'aria-live', 'polite');
+        cy.get('[data-cy="hero-autoplay"]').click().should('have.attr', 'aria-label', 'Pause featured titles');
+        cy.get('[data-cy="hero-track"]').should('have.attr', 'aria-live', 'off');
+    });
+
+    it('keeps the hero compact and brings catalog rails closer on desktop and mobile', () => {
+        cy.viewport(1280, 800);
+        cy.visit(Cypress.expose('APP_HOME_URL'));
+        cy.get('[data-cy="hero-slider"]').should(($hero) => {
+            expect($hero[0].getBoundingClientRect().height).to.be.closeTo(512, 1);
+        });
+        cy.get('.home-page__catalog').should(($catalog) => {
+            const hero = $catalog[0].ownerDocument.querySelector('[data-cy="hero-slider"]')!.getBoundingClientRect();
+            const catalog = $catalog[0].getBoundingClientRect();
+            const controls = $catalog[0].ownerDocument.querySelector('.hero-slider__controls')!.getBoundingClientRect();
+            expect(catalog.top).to.be.closeTo(hero.bottom - 24, 1);
+            expect(controls.bottom).to.be.lessThan(catalog.top);
+        });
+
+        cy.viewport(390, 844);
+        cy.get('[data-cy="hero-slider"]').should(($hero) => {
+            expect($hero[0].getBoundingClientRect().height).to.be.closeTo(320, 1);
+        });
+        cy.get('.home-page__catalog').should(($catalog) => {
+            const hero = $catalog[0].ownerDocument.querySelector('[data-cy="hero-slider"]')!.getBoundingClientRect();
+            const catalog = $catalog[0].getBoundingClientRect();
+            const controls = $catalog[0].ownerDocument.querySelector('.hero-slider__controls')!.getBoundingClientRect();
+            expect(catalog.top).to.be.closeTo(hero.bottom - 8, 1);
+            expect(controls.bottom).to.be.lessThan(catalog.top);
+        });
     });
 
     it('navigates spatially using all arrow keys', () => {
@@ -57,6 +113,13 @@ describe('Home view page navigation', () => {
         cy.press('ArrowRight');
         cy.focused().should('have.attr', 'data-testid', 'btn_search');
         cy.press('ArrowDown');
+        cy.focused().then(($focused) => {
+            if (
+                $focused.is('[data-cy="hero-prev"], [data-cy="hero-autoplay"], [data-cy="hero-next"], [data-cy="rail-prev"], [data-cy="rail-next"]')
+            ) {
+                cy.press('ArrowDown');
+            }
+        });
         cy.focused().then(($focused) => {
             if ($focused.is('[data-cy="rail-prev"], [data-cy="rail-next"]')) cy.press('ArrowDown');
         });
