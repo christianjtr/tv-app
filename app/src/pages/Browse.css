@@ -13,10 +13,19 @@
     margin-bottom: 1.5rem;
 }
 
+.browse-category-row {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
 .browse-categories {
     display: flex;
+    flex: 1 1 auto;
     gap: 0.5rem;
     overflow-x: auto;
+    min-width: 0;
     padding: 0.35rem 0.15rem 0.75rem;
     scrollbar-width: thin;
 }
@@ -47,11 +56,16 @@
     white-space: nowrap;
 }
 
-.browse-categories__button[aria-pressed='true'],
-.browse-control-group button[aria-pressed='true'] {
+.browse-categories__button[aria-pressed='true'] {
     background: #7042e8;
     border-color: #7042e8;
     color: #fff;
+}
+
+.browse-control-group button[aria-pressed='true'] {
+    background: #fbbf24;
+    border-color: #fbbf24;
+    color: #17161e;
 }
 
 .browse-page button:focus-visible,
@@ -66,7 +80,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem 1rem;
-    justify-content: space-between;
+    justify-content: flex-start;
     margin-top: 1.25rem;
 }
 
@@ -92,6 +106,7 @@
     color: #c0bdce;
     display: grid;
     gap: 0.4rem;
+    flex: 0 0 auto;
 }
 
 .browse-region__hint {
@@ -263,19 +278,6 @@
         align-items: stretch;
     }
 
-    .browse-region {
-        width: 100%;
-    }
-
-    .browse-region__select {
-        width: 100%;
-    }
-
-    .browse-region__select select {
-        min-width: 0;
-        width: 100%;
-    }
-
     .browse-pagination {
         gap: 0.6rem;
         justify-content: space-between;
@@ -283,8 +285,28 @@
 }
 
 @media (max-width: 640px) {
+    .browse-category-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .browse-categories {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
     .browse-categories__hint {
         display: block;
+    }
+
+    .browse-region,
+    .browse-region__select {
+        width: 100%;
+    }
+
+    .browse-region__select select {
+        min-width: 0;
+        width: 100%;
     }
 }
 

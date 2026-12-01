@@ -120,7 +120,7 @@ The Cypress E2E script starts the client and Express API with a local fixture-ba
 
 To preview **Episode ratings** without the API server, run `VITE_ENABLE_API_MOCK=true npm run dev:client` and open `/tv-app/tv-shows/1429`. Select a season to see its episode titles, air dates, and ratings beside the season list; seasons with no rated episodes keep their season cards but omit the episode grid. The [client fixture](./app/__fixtures__/episodeRatings.json) contains sample titles, scores, an unrated episode, and an upcoming episode.
 
-To preview local personalization with client mocks, open Browse to choose genres and streaming services, add titles to My List from a detail page, and visit `/tv-app/my-list`. Preferences and the list stay in this browser only.
+To preview local personalization with client mocks, open Browse to choose an availability region, genres, and streaming services, add titles to My List from a detail page, and visit `/tv-app/my-list`. On wider screens, the region selector shares a row with categories while media-type and time controls sit below in amber; narrower layouts stack the region selector. Preferences and the list stay in this browser only.
 
 **Environment variables:**
 

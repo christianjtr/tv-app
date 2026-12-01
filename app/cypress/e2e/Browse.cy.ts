@@ -35,6 +35,40 @@ describe('Browse catalog', () => {
             });
     });
 
+    it('pairs the region selector with categories and accents media controls on desktop', () => {
+        cy.viewport(1280, 800);
+        cy.intercept('GET', '**/api/browse/countries').as('countries');
+        cy.intercept('GET', '**/api/browse?*').as('browsePage');
+        cy.visit(`${browseURL}?category=trending&mediaType=movie`);
+
+        cy.wait('@countries');
+        cy.wait('@browsePage');
+        cy.get('[data-cy="browse-category-row"]').should(($row) => {
+            const document = $row[0].ownerDocument;
+            const row = $row[0].getBoundingClientRect();
+            const categories = document.querySelector('.browse-categories')!.getBoundingClientRect();
+            const region = document.querySelector('.browse-region')!.getBoundingClientRect();
+            expect(categories.left).to.be.closeTo(row.left, 1);
+            expect(region.right).to.be.closeTo(row.right, 1);
+            expect(categories.top + categories.height / 2).to.be.closeTo(region.top + region.height / 2, 1);
+        });
+        cy.get('.browse-control-group').should(($groups) => {
+            const media = $groups[0].getBoundingClientRect();
+            const time = $groups[1].getBoundingClientRect();
+            expect($groups).to.have.length(2);
+            expect(time.left - media.right).to.be.closeTo(16, 1);
+            expect(time.top).to.be.closeTo(media.top, 1);
+        });
+        cy.get('[aria-label="Media type"] button[aria-pressed="true"]').should(($button) => {
+            const background = $button[0].ownerDocument.defaultView?.getComputedStyle($button[0]).backgroundColor;
+            expect(background).to.equal('rgb(251, 191, 36)');
+        });
+        cy.get('[aria-label="Trending time period"] button[aria-pressed="true"]').should(($button) => {
+            const color = $button[0].ownerDocument.defaultView?.getComputedStyle($button[0]).color;
+            expect(color).to.equal('rgb(23, 22, 30)');
+        });
+    });
+
     it('paginates popular titles and switches between movie and TV results', () => {
         cy.intercept('GET', '**/api/movies/trending*', { body: { page: 1, results: [] } });
         cy.intercept('GET', '**/api/tv-shows/trending*', { body: { page: 1, results: [] } });

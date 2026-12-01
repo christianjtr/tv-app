@@ -158,23 +158,49 @@ export default function Browse(): React.ReactElement {
     return (
         <div className="browse-page" data-cy="browse-page">
             <h1>Browse</h1>
-            <nav className="browse-categories" aria-label="Browse categories">
-                {categories.map(({ value, label }) => (
-                    <button
-                        key={value}
-                        type="button"
-                        data-cy={`browse-category-${value}`}
-                        aria-pressed={category === value}
-                        className="browse-categories__button"
-                        onClick={() => handleCategoryChange(value)}
-                    >
-                        {label}
-                    </button>
-                ))}
-            </nav>
-            <p className="browse-categories__hint" data-cy="browse-category-hint">
-                Swipe or scroll to see all categories.
-            </p>
+            <div className="browse-category-row" data-cy="browse-category-row">
+                <nav className="browse-categories" aria-label="Browse categories">
+                    {categories.map(({ value, label }) => (
+                        <button
+                            key={value}
+                            type="button"
+                            data-cy={`browse-category-${value}`}
+                            aria-pressed={category === value}
+                            className="browse-categories__button"
+                            onClick={() => handleCategoryChange(value)}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </nav>
+                <p className="browse-categories__hint" data-cy="browse-category-hint">
+                    Swipe or scroll to see all categories.
+                </p>
+                <label className="browse-region">
+                    <span>Availability region</span>
+                    <span className="browse-region__select">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" />
+                        </svg>
+                        <select
+                            aria-label="Availability region"
+                            data-cy="browse-region"
+                            value={region}
+                            disabled={!countriesLoaded}
+                            onChange={(event) => handleRegionChange(event.currentTarget.value)}
+                        >
+                            <option value="">Choose a country</option>
+                            {countries.map(({ code, name }) => (
+                                <option key={code} value={code}>
+                                    {name}
+                                </option>
+                            ))}
+                        </select>
+                    </span>
+                    <span className="browse-region__hint">Suggested by your browser’s region setting. You can change it anytime.</span>
+                </label>
+            </div>
 
             <div className="browse-controls">
                 {showMediaTypePicker && (
@@ -201,30 +227,6 @@ export default function Browse(): React.ReactElement {
                         </button>
                     </div>
                 )}
-                <label className="browse-region">
-                    <span>Availability region</span>
-                    <span className="browse-region__select">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18" />
-                        </svg>
-                        <select
-                            aria-label="Availability region"
-                            data-cy="browse-region"
-                            value={region}
-                            disabled={!countriesLoaded}
-                            onChange={(event) => handleRegionChange(event.currentTarget.value)}
-                        >
-                            <option value="">Choose a country</option>
-                            {countries.map(({ code, name }) => (
-                                <option key={code} value={code}>
-                                    {name}
-                                </option>
-                            ))}
-                        </select>
-                    </span>
-                    <span className="browse-region__hint">Suggested by your browser’s region setting. You can change it anytime.</span>
-                </label>
             </div>
             {regionStorageError && <p role="alert">Your region could not be saved on this device.</p>}
 
