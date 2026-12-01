@@ -60,6 +60,8 @@ The app API exposes Browse through `GET /api/browse` with `category`, `mediaType
 
 Retain the app's existing dark cinematic style and inherited sans-serif type; add no font dependency. Use a restrained palette based on existing styles: background `#08080D`, surface `#151720`, divider `#363949`, primary text `#F7F5FB`, secondary text `#C0BDCE`, and accent `#F7A8D4`. Existing rating-band colors remain semantic and secondary.
 
+The Home featured-title carousel stays compact (20rem on narrow screens, 32rem on wider screens), provides visible previous/next and rotation controls, pauses on focus or hover, and exposes only its active slide to assistive technology. Keep its controls clear of the nearby catalog rails, and respect reduced-motion preferences.
+
 Use imagery as the main visual anchor, with a clear hierarchy from title to section heading to card title to metadata. In the detail view, organize the hero and score first, then credits and regional availability, followed by the current/latest season and episode grid. On small screens, keep provider and season controls usable without horizontal page overflow. My List is a poster grid; Top Picks is a catalog rail with a short explanation of its local preference basis.
 
 Interactive elements remain native links, buttons, and form controls. Provide visible focus, a logical keyboard/remote focus order, adequately sized targets, descriptive names for provider logos, persistent empty/error states, and reduced-motion support. Rating text and status labels remain understandable without color.

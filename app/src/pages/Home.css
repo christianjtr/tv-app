@@ -1,7 +1,7 @@
 .home-page__catalog {
     background: #0b0a10;
     border-radius: 1.5rem 1.5rem 0 0;
-    margin: -2.5rem auto 0;
+    margin: -1.5rem auto 0;
     max-width: 80rem;
     padding: 2.25rem clamp(1rem, 3vw, 2.5rem) 3rem;
     position: relative;
@@ -21,7 +21,7 @@
 @media (max-width: 640px) {
     .home-page__catalog {
         border-radius: 1.15rem 1.15rem 0 0;
-        margin-top: -1.5rem;
+        margin-top: -0.5rem;
         padding-top: 1.75rem;
     }
 
