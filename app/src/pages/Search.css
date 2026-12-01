@@ -40,6 +40,28 @@
     padding: 0.5rem 0.8rem;
 }
 
+.search-results__group + .search-results__group {
+    margin-top: 2rem;
+}
+
+.search-results__group-heading {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.9rem;
+}
+
+.search-results__group-heading h2 {
+    color: #f3f1f7;
+    font-size: 1.25rem;
+    font-weight: 650;
+}
+
+.search-results__group-count {
+    color: #a9a5b3;
+    font-size: 0.85rem;
+}
+
 .search-results__grid {
     display: grid;
     gap: 1rem;
