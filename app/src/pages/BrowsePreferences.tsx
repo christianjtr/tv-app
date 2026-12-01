@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getPreferenceOptions } from '@services/apis/tv-app/browse.api.services';
 import { getUserPreferences, updateUserPreferences } from '@services/userPreferences';
+import BrowsePreferencePicker from './BrowsePreferencePicker';
 import './BrowsePreferences.css';
 
 export default function BrowsePreferences({ region }: { region: string }) {
@@ -62,21 +63,17 @@ export default function BrowsePreferences({ region }: { region: string }) {
             {isLoading && <p role="status">Loading recommendation options…</p>}
             {hasError && <p role="alert">Recommendation options could not be loaded. Try again later.</p>}
             {!isLoading && !hasError && (
-                <>
+                <div className="browse-preferences__groups" data-cy="browse-preferences-groups">
                     <fieldset className="browse-preferences__group">
                         <legend>Genres</legend>
-                        <div className="browse-preferences__options">
-                            {genres.map(({ id, name }) => (
-                                <label className="browse-preferences__option" key={id}>
-                                    <input
-                                        type="checkbox"
-                                        checked={genreIds.includes(id)}
-                                        onChange={(event) => toggleGenre(id, event.currentTarget.checked)}
-                                    />
-                                    <span>{name}</span>
-                                </label>
-                            ))}
-                        </div>
+                        <BrowsePreferencePicker
+                            id="genre"
+                            label="genres"
+                            searchLabel="Search genres"
+                            options={genres}
+                            selectedIds={genreIds}
+                            onToggle={toggleGenre}
+                        />
                     </fieldset>
                     <fieldset className="browse-preferences__group">
                         <legend>Streaming services</legend>
@@ -90,24 +87,19 @@ export default function BrowsePreferences({ region }: { region: string }) {
                         {!region ? (
                             <p role="status">Choose a region to select providers.</p>
                         ) : providers.length ? (
-                            <div className="browse-preferences__options">
-                                {providers.map(({ id, name, logo }) => (
-                                    <label className="browse-preferences__option" key={id}>
-                                        <input
-                                            type="checkbox"
-                                            checked={providerIds.includes(id)}
-                                            onChange={(event) => toggleProvider(id, event.currentTarget.checked)}
-                                        />
-                                        {logo && <img src={logo} alt="" aria-hidden="true" loading="lazy" />}
-                                        <span>{name}</span>
-                                    </label>
-                                ))}
-                            </div>
+                            <BrowsePreferencePicker
+                                id="provider"
+                                label="services"
+                                searchLabel="Search streaming services"
+                                options={providers}
+                                selectedIds={providerIds}
+                                onToggle={toggleProvider}
+                            />
                         ) : (
                             <p role="status">No providers are listed for this region.</p>
                         )}
                     </fieldset>
-                </>
+                </div>
             )}
         </details>
     );
