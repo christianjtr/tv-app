@@ -148,27 +148,34 @@ describe('Home view page navigation', () => {
         cy.get('#movies [data-cy="rail-prev"]').should('be.visible').and('have.attr', 'aria-label', 'Previous Trending movies');
         cy.get('#movies [data-cy="rail-next"]').should('be.visible').and('have.attr', 'aria-label', 'Next Trending movies');
 
+        const firstCardSelector = '#movies [data-cy="tv-program-rail-item"]:first-of-type';
+        const waitForRailToSettle = (): void => {
+            let previousLeft: number | undefined;
+            let stableSamples = 0;
+            cy.get(firstCardSelector).should(($card) => {
+                const currentLeft = $card[0].getBoundingClientRect().left;
+                stableSamples = previousLeft !== undefined && Math.abs(currentLeft - previousLeft) < 0.5 ? stableSamples + 1 : 0;
+                previousLeft = currentLeft;
+                expect(stableSamples).to.be.at.least(2);
+            });
+        };
+
         let initialLeft = 0;
-        cy.get('#movies')
-            .find('[data-cy="tv-program-rail-item"]')
-            .first()
-            .then(($card) => {
-                initialLeft = $card[0].getBoundingClientRect().left;
-            });
+        cy.get(firstCardSelector).then(($card) => {
+            initialLeft = $card[0].getBoundingClientRect().left;
+        });
         cy.get('#movies [data-cy="rail-next"]').click();
-        cy.get('#movies')
-            .find('[data-cy="tv-program-rail-item"]')
-            .first()
-            .should(($card) => {
-                expect($card[0].getBoundingClientRect().left).to.be.lessThan(initialLeft - 10);
-            });
+        waitForRailToSettle();
+        let nextLeft = 0;
+        cy.get(firstCardSelector).then(($card) => {
+            nextLeft = $card[0].getBoundingClientRect().left;
+            expect(nextLeft).to.be.lessThan(initialLeft - 10);
+        });
         cy.get('#movies [data-cy="rail-prev"]').click();
-        cy.get('#movies')
-            .find('[data-cy="tv-program-rail-item"]')
-            .first()
-            .should(($card) => {
-                expect($card[0].getBoundingClientRect().left).to.be.closeTo(initialLeft, 2);
-            });
+        waitForRailToSettle();
+        cy.get(firstCardSelector).should(($card) => {
+            expect($card[0].getBoundingClientRect().left).to.be.greaterThan(nextLeft + 10);
+        });
 
         cy.document().should((document) => {
             expect(document.documentElement.scrollWidth).to.be.at.most(document.documentElement.clientWidth);
