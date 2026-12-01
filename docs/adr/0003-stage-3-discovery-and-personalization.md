@@ -51,6 +51,7 @@ The app API exposes Browse through `GET /api/browse` with `category`, `mediaType
 
 - No account or server-side profile is introduced. Preferences are local to the browser/device and do not sync across devices.
 - Store the manual region, selected genre IDs, and selected provider IDs as `region`, `genreIds`, and `providerIds` under `tv-app.preferences` in localStorage. Store My List under `tv-app.watchlist` as `{ type: "movie" | "tv-show", id: number }[]`; validate entries when reading and ignore malformed records.
+- Browse preference controls share one searchable multi-select chip component for genres and streaming services. Keep selected matches visible and limit the initial unselected choices to eight so large provider lists are not dumped into the page; lay the groups side by side on wide screens and stack them on narrow screens.
 - My List supports both movies and TV shows, distinguished by media type and TMDB ID. It represents intent to watch, not watch history.
 - Use the list and selected genres/providers as positive signals for a later **Top Picks** rail of current or upcoming TV shows; exclude titles already in My List.
 - Provide a useful general-catalog fallback when preferences are empty. Do not claim cross-device personalization.

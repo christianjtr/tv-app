@@ -35,6 +35,28 @@ describe('Browse catalog', () => {
             });
     });
 
+    it('lays genre and streaming preference chips side by side on desktop', () => {
+        cy.viewport(1280, 800);
+        cy.intercept('GET', '**/api/browse/preferences*', {
+            body: {
+                genres: [{ id: 18, name: 'Drama' }],
+                providers: [{ id: 8, name: 'Stream Eight', logo: null }],
+            },
+        }).as('recommendationOptions');
+        cy.visit(browseURL);
+        cy.get('.browse-preferences summary').click();
+        cy.wait('@recommendationOptions');
+
+        cy.get('[data-cy="browse-preferences-groups"]').should(($container) => {
+            const groups = [...$container[0].querySelectorAll('.browse-preferences__group')];
+            expect(groups).to.have.length(2);
+            const genres = groups[0].getBoundingClientRect();
+            const services = groups[1].getBoundingClientRect();
+            expect(services.left).to.be.greaterThan(genres.right);
+            expect(services.top).to.be.closeTo(genres.top, 1);
+        });
+    });
+
     it('pairs the region selector with categories and accents media controls on desktop', () => {
         cy.viewport(1280, 800);
         cy.intercept('GET', '**/api/browse/countries').as('countries');
@@ -93,9 +115,39 @@ describe('Browse catalog', () => {
 
     it('suggests the browser-locale region and remembers a manual selection', () => {
         cy.viewport(390, 844);
+        const preferenceOptions = {
+            genres: [
+                { id: 18, name: 'Drama' },
+                { id: 10765, name: 'Sci-Fi & Fantasy' },
+                { id: 28, name: 'Action' },
+                { id: 12, name: 'Adventure' },
+                { id: 16, name: 'Animation' },
+                { id: 35, name: 'Comedy' },
+                { id: 80, name: 'Crime' },
+                { id: 99, name: 'Documentary' },
+                { id: 14, name: 'Fantasy' },
+                { id: 36, name: 'History' },
+            ],
+            providers: [
+                'Stream One',
+                'Stream Two',
+                'Stream Three',
+                'Stream Four',
+                'Stream Five',
+                'Stream Six',
+                'Stream Seven',
+                'Stream Eight',
+                'Stream Nine',
+                'Stream Ten',
+            ].map((name, index) => ({
+                id: index + 1,
+                name,
+                logo: null,
+            })),
+        };
         cy.intercept('GET', '**/api/browse/countries').as('countries');
         cy.intercept('GET', '**/api/browse?*').as('browsePage');
-        cy.intercept('GET', '**/api/browse/preferences*').as('recommendationOptions');
+        cy.intercept('GET', '**/api/browse/preferences*', { body: preferenceOptions }).as('recommendationOptions');
         cy.visit(`${browseURL}?category=streaming&mediaType=movie`, {
             onBeforeLoad(window) {
                 Object.defineProperty(window.navigator, 'language', { configurable: true, value: 'es-CL' });
@@ -122,11 +174,32 @@ describe('Browse catalog', () => {
 
         cy.get('.browse-preferences summary').click();
         cy.wait('@recommendationOptions');
+        cy.get('[data-cy="browse-preferences-groups"]').should(($container) => {
+            const groups = [...$container[0].querySelectorAll('.browse-preferences__group')];
+            expect(groups).to.have.length(2);
+            expect(groups[1].getBoundingClientRect().top).to.be.greaterThan(groups[0].getBoundingClientRect().bottom);
+        });
+        cy.get('[data-cy="genre-options"] .browse-preferences__option').should('have.length', 8);
+        cy.get('[data-cy="genre-results"]').should('contain.text', 'Showing 8 of 10 genres');
+        cy.get('[data-cy="provider-options"] .browse-preferences__option').should('have.length', 8);
+
+        cy.get('[data-cy="genre-search"]').type('dRaMa');
+        cy.get('[data-cy="genre-options"] .browse-preferences__option').should('have.length', 1);
         cy.contains('.browse-preferences__option', 'Drama').find('input').check();
+        cy.get('[data-cy="genre-search"]').clear().type('sci-fi');
+        cy.contains('.browse-preferences__option', 'Sci-Fi & Fantasy').find('input').check();
+        cy.get('[data-cy="genre-search"]').clear().type('not-a-genre');
+        cy.get('[data-cy="genre-results"]').should('contain.text', 'No genres match your search');
+        cy.get('[data-cy="genre-options"]').should('not.exist');
+
+        cy.get('[data-cy="provider-search"]').type('Stream Eight');
         cy.contains('.browse-preferences__option', 'Stream Eight').find('input').check();
+        cy.get('[data-cy="provider-search"]').clear().type('Stream Nine');
+        cy.get('[data-cy="provider-options"] .browse-preferences__option').should('have.length', 1);
+        cy.contains('.browse-preferences__option', 'Stream Nine').find('input').check();
         cy.window().should((window) => {
             const preferences = JSON.parse(window.localStorage.getItem('tv-app.preferences') ?? '{}');
-            expect(preferences).to.deep.equal({ region: 'US', genreIds: [18], providerIds: [8] });
+            expect(preferences).to.deep.equal({ region: 'US', genreIds: [18, 10765], providerIds: [8, 9] });
         });
         cy.document()
             .its('documentElement')
