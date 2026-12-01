@@ -61,9 +61,9 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 
 ## Handoff
 
-- **Current:** `feat/search-result-grouping`, based on `origin/main` at `9c12c71` (PR #46 is merged). Search results are grouped into labeled Movies and TV Shows sections, with a count per group.
-- **Checks:** app lint, production build, 40 client tests, all 30 Cypress tests in Chrome 158 with fixture-backed APIs, and `git diff --check` pass. Cypress covers mixed movie/TV matches, group labels/counts, and each type's detail route.
+- **Current:** `feat/availability-change-copy`, based on `origin/main` at `0e35aa1` (PR #47 is merged). Browse streaming/rental results and TV season availability remind users that provider offers can change.
+- **Checks:** app lint, production build, 40 client tests, all 30 Cypress tests in Chrome 158 with fixture-backed APIs, and `git diff --check` pass. Browse and episode-rating Cypress coverage checks the availability notice and JustWatch attribution.
 - **Known limit:** My List loads one detail request per saved title; very large lists can reach the API's 60-request/minute limit. Consider batching or paging if list sizes grow.
 - **Open verification:** Episode-rating source/vote-count parity remains unverified; see ADR 0003. No performance Lighthouse or physical pointer/touch/remote device testing; Smart-TV browser compatibility is not promised. F17 remains open.
 - **Known documentation limit:** live catalog content and availability in screenshots change over time. The older `samples/home.png` and `samples/detail.png` are illustrative historical references, not pixel-perfect captures of baseline commit `8265cfd`.
-- **Next:** finish and hand off Search result grouping for maintainer review. After it is approved and merged, continue with the separately reviewed availability-copy improvement only when authorized.
+- **Next:** hand off the availability-copy improvement for maintainer review. The Swagger, Search grouping, and availability-copy scopes complete the currently authorized suggestions; wait for further maintainer direction before starting another scope.

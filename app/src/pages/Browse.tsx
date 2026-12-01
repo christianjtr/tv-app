@@ -250,7 +250,7 @@ export default function Browse(): React.ReactElement {
                         <a href="https://www.justwatch.com/" target="_blank" rel="noreferrer">
                             JustWatch
                         </a>
-                        .
+                        . Offers can change.
                     </p>
                 )}
                 {countriesError && <p role="alert">Country options could not be loaded. Reload to try again.</p>}
