@@ -159,7 +159,7 @@ function SeasonAvailability({ showId, seasonNumber }: { showId: number; seasonNu
                 <a href="https://www.justwatch.com/" target="_blank" rel="noreferrer">
                     JustWatch
                 </a>
-                .
+                . Offers can change.
             </p>
             {!region ? (
                 <p role="status">

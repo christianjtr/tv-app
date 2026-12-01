@@ -158,11 +158,14 @@ describe('Browse catalog', () => {
         cy.get('[data-cy="browse-region"]').should('be.enabled').and('have.value', 'CL');
         cy.wait('@browsePage');
         cy.get('[data-cy="browse-grid"] [data-cy="tv-program-rail-item"]').should('have.length.greaterThan', 0);
-        cy.contains('Availability data by').should('contain.text', 'JustWatch');
+        cy.get('.browse-attribution').should('contain.text', 'JustWatch').and('contain.text', 'Offers can change');
         cy.window()
             .its('localStorage')
             .invoke('getItem', 'tv-app.preferences')
-            .then((value) => expect(JSON.parse(value as string).region).to.equal('CL'));
+            .should((value) => {
+                expect(value).not.to.be.null;
+                expect(JSON.parse(value as string).region).to.equal('CL');
+            });
 
         cy.get('[data-cy="browse-region"]').select('US');
         cy.wait('@browsePage');
@@ -171,6 +174,7 @@ describe('Browse catalog', () => {
         cy.wait('@browsePage');
         cy.get('[data-cy="browse-region"]').should('have.value', 'US');
         cy.get('[data-cy="browse-grid"] [data-cy="tv-program-rail-item"]').should('have.length.greaterThan', 0);
+        cy.get('.browse-attribution').should('contain.text', 'JustWatch').and('contain.text', 'Offers can change');
 
         cy.get('.browse-preferences summary').click();
         cy.wait('@recommendationOptions');

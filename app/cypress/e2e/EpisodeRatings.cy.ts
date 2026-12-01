@@ -43,7 +43,7 @@ describe('Episode ratings', () => {
         cy.wait('@seasonProviders');
         cy.contains('.episode-ratings__comparison-heading h3', 'Season 8').should('be.visible');
         cy.contains('.season-providers__group', 'Stream Eight').should('be.visible');
-        cy.contains('.season-providers__attribution', 'JustWatch').should('be.visible');
+        cy.contains('.season-providers__attribution', 'JustWatch').should('contain.text', 'Offers can change');
         cy.get('.season-providers__tmdb-link').should('have.attr', 'href').and('include', 'themoviedb.org');
         cy.get('.episode-ratings__episode').should('have.length', 6);
 
