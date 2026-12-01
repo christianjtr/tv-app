@@ -2,6 +2,22 @@ import 'cypress-wait-until';
 
 // COMMENT: Just an example on how to do a e2e test within the client-side app...
 
+const getVisibleRailCards = (rail: HTMLElement) => {
+    const viewport = rail.querySelector<HTMLElement>('.program-rail__viewport');
+    if (!viewport) return [];
+
+    const viewportRect = viewport.getBoundingClientRect();
+    return Array.from(rail.querySelectorAll<HTMLElement>('[data-cy="tv-program-rail-item"]'))
+        .map((card) => ({ label: card.getAttribute('aria-label') ?? '', rect: card.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.right > viewportRect.left && rect.left < viewportRect.right)
+        .sort((a, b) => a.rect.left - b.rect.left);
+};
+
+const getRailPositionSignature = (rail: HTMLElement): string =>
+    getVisibleRailCards(rail)
+        .map(({ label, rect }) => `${label}:${rect.left.toFixed(1)}:${rect.right.toFixed(1)}`)
+        .join('|');
+
 describe('Home view page navigation', () => {
     it('should visit home page', () => {
         cy.visit(Cypress.expose('APP_HOME_URL'));
@@ -148,33 +164,33 @@ describe('Home view page navigation', () => {
         cy.get('#movies [data-cy="rail-prev"]').should('be.visible').and('have.attr', 'aria-label', 'Previous Trending movies');
         cy.get('#movies [data-cy="rail-next"]').should('be.visible').and('have.attr', 'aria-label', 'Next Trending movies');
 
-        const firstCardSelector = '#movies [data-cy="tv-program-rail-item"]:first-of-type';
         const waitForRailToSettle = (): void => {
-            let previousLeft: number | undefined;
+            let previousPosition: string | undefined;
             let stableSamples = 0;
-            cy.get(firstCardSelector).should(($card) => {
-                const currentLeft = $card[0].getBoundingClientRect().left;
-                stableSamples = previousLeft !== undefined && Math.abs(currentLeft - previousLeft) < 0.5 ? stableSamples + 1 : 0;
-                previousLeft = currentLeft;
+            cy.get('#movies').should(($rail) => {
+                const currentPosition = getRailPositionSignature($rail[0]);
+                stableSamples = currentPosition === previousPosition ? stableSamples + 1 : 0;
+                previousPosition = currentPosition;
                 expect(stableSamples).to.be.at.least(2);
             });
         };
 
-        let initialLeft = 0;
-        cy.get(firstCardSelector).then(($card) => {
-            initialLeft = $card[0].getBoundingClientRect().left;
+        let initialTitles: string[] = [];
+        cy.get('#movies').then(($rail) => {
+            initialTitles = getVisibleRailCards($rail[0]).map(({ label }) => label);
+            expect(initialTitles).not.to.be.empty;
         });
         cy.get('#movies [data-cy="rail-next"]').click();
         waitForRailToSettle();
-        let nextLeft = 0;
-        cy.get(firstCardSelector).then(($card) => {
-            nextLeft = $card[0].getBoundingClientRect().left;
-            expect(nextLeft).to.be.lessThan(initialLeft - 10);
+        cy.get('#movies').then(($rail) => {
+            const nextTitles = getVisibleRailCards($rail[0]).map(({ label }) => label);
+            expect(nextTitles).not.to.deep.equal(initialTitles);
         });
         cy.get('#movies [data-cy="rail-prev"]').click();
         waitForRailToSettle();
-        cy.get(firstCardSelector).should(($card) => {
-            expect($card[0].getBoundingClientRect().left).to.be.greaterThan(nextLeft + 10);
+        cy.get('#movies').should(($rail) => {
+            const previousTitles = getVisibleRailCards($rail[0]).map(({ label }) => label);
+            expect(previousTitles).to.deep.equal(initialTitles);
         });
 
         cy.document().should((document) => {
