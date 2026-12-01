@@ -6,7 +6,7 @@
 
 ## Context
 
-Stage 2 is complete and merged. Stage 3 improves catalog discovery and the title-detail experience without adding accounts or a database. The current app has a Home page with movie and TV trending rails, a separate `/search` page, and detail pages for movies and TV shows. The server has no Browse categories, regional availability endpoints, credits models, or persisted user preferences.
+Stage 2 is complete and merged. At the time this ADR was proposed, Stage 3 was intended to improve catalog discovery and title details without adding accounts or a database. The app then had a Home page with movie and TV trending rails, a separate `/search` page, and basic detail pages; the server did not yet have Browse categories, regional availability endpoints, credits models, or local personalization.
 
 The maintainer wants to define the product layout and data contracts before implementing features, then deliver one reviewed, self-contained scope at a time. These decisions are a roadmap, not authorization to start every scope.
 
@@ -53,7 +53,7 @@ The app API exposes Browse through `GET /api/browse` with `category`, `mediaType
 - Store the manual region, selected genre IDs, and selected provider IDs as `region`, `genreIds`, and `providerIds` under `tv-app.preferences` in localStorage. Store My List under `tv-app.watchlist` as `{ type: "movie" | "tv-show", id: number }[]`; validate entries when reading and ignore malformed records.
 - Browse preference controls share one searchable multi-select chip component for genres and streaming services. Keep selected matches visible and limit the initial unselected choices to eight so large provider lists are not dumped into the page; lay the groups side by side on wide screens and stack them on narrow screens.
 - My List supports both movies and TV shows, distinguished by media type and TMDB ID. It represents intent to watch, not watch history.
-- Use the list and selected genres/providers as positive signals for a later **Top Picks** rail of current or upcoming TV shows; exclude titles already in My List.
+- Use the list and selected genres/providers as positive signals for a **Top Picks** rail of current or upcoming TV shows; exclude titles already in My List.
 - Provide a useful general-catalog fallback when preferences are empty. Do not claim cross-device personalization.
 
 ### Visual and accessibility direction
@@ -78,16 +78,20 @@ Interactive elements remain native links, buttons, and form controls. Provide vi
 
 References: [TMDB API v3 OpenAPI](https://developer.themoviedb.org/openapi/tmdb-api.json), [country list](https://developer.themoviedb.org/reference/configuration-countries), [movie upcoming](https://developer.themoviedb.org/reference/movie-upcoming-list), [movie watch providers](https://developer.themoviedb.org/reference/movie-watch-providers), [TV season details](https://developer.themoviedb.org/reference/tv-season-details), [TV episode details](https://developer.themoviedb.org/reference/tv-episode-details), [append to response](https://developer.themoviedb.org/docs/append-to-response).
 
-## Implementation sequence
+## Implementation status
 
-The following slices are intended to be developed independently from the latest `origin/main`; do not stack a task branch on an unmerged task branch. Each slice includes the UI, any API/type changes it needs, and its corresponding tests.
+The roadmap below has been implemented as independent, reviewed changes from the latest `origin/main`, rather than stacked task branches. Merge commits on `main` provide the implementation evidence.
 
-1. `feat/global-search` — expandable header search and query results.
-2. `feat/browse-catalog` — Browse taxonomy, regional category filters, and pagination.
-3. `feat/title-details` — credits, season organization, provider display, and verified rating-grid behavior.
-4. `feat/local-personalization` — local preferences, My List, and Top Picks.
+| Scope | Status and evidence |
+|---|---|
+| `feat/global-search` — expandable header search and query results | Complete — [PR #37](https://github.com/christianjtr/tv-app/pull/37), merged as `4146514`. |
+| `feat/browse-catalog` — Browse taxonomy, regional category filters, and pagination | Complete — [PR #38](https://github.com/christianjtr/tv-app/pull/38), merged as `802286c`. |
+| `feat/title-details` — credits, season organization, provider display, and episode ratings | Complete — [PR #39](https://github.com/christianjtr/tv-app/pull/39), merged as `fd53c2a`. Rating-source parity with TMDB's live page remains an open verification item above. |
+| `feat/local-personalization` — local preferences, My List, and Top Picks | Complete — [PR #41](https://github.com/christianjtr/tv-app/pull/41), merged as `deef2a9`. |
+| Browse preference controls | Complete — [PR #43](https://github.com/christianjtr/tv-app/pull/43), merged as `a81e75c`. |
+| Home and poster-rail carousel accessibility/layout | Complete — [PR #42](https://github.com/christianjtr/tv-app/pull/42) and [PR #44](https://github.com/christianjtr/tv-app/pull/44), merged as `08134ca` and `a2863c2`. |
 
-Review and merge one PR before starting the next, following [ADR 0001](0001-sequential-modernization.md). The scope list is not blanket implementation authorization.
+The review gate in [ADR 0001](0001-sequential-modernization.md) remains in force for future work; this completed list is implementation history, not blanket authorization for new scopes.
 
 ## Consequences
 
