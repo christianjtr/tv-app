@@ -10,9 +10,9 @@ describe('Home view page navigation', () => {
             const { left, right, width } = $hero[0].getBoundingClientRect();
             const pageDocument = $hero[0].ownerDocument;
 
-            expect(width).to.be.closeTo(Cypress.config('viewportWidth'), 1);
-            expect(left).to.be.at.most(0);
-            expect(right).to.be.at.least(pageDocument.documentElement.clientWidth);
+            expect(width).to.be.closeTo(pageDocument.documentElement.clientWidth, 1);
+            expect(left).to.be.closeTo(0, 1);
+            expect(right).to.be.closeTo(pageDocument.documentElement.clientWidth, 1);
         });
 
         cy.get('[data-cy="hero-slide"]')
@@ -57,6 +57,9 @@ describe('Home view page navigation', () => {
         cy.press('ArrowRight');
         cy.focused().should('have.attr', 'data-testid', 'btn_search');
         cy.press('ArrowDown');
+        cy.focused().then(($focused) => {
+            if ($focused.is('[data-cy="rail-prev"], [data-cy="rail-next"]')) cy.press('ArrowDown');
+        });
         cy.focused().should('have.attr', 'data-cy', 'tv-program-rail-item');
 
         cy.get(`${movieItems}:first-of-type`)
@@ -135,5 +138,46 @@ describe('Home view page navigation', () => {
                         cy.focused().should('have.attr', 'aria-label', lastMovieLabel);
                     });
             });
+    });
+
+    it('shows carousel controls and uses them to move through poster rails', () => {
+        cy.viewport(320, 640);
+        cy.visit(Cypress.expose('APP_HOME_URL'));
+        cy.get('[data-cy="skeleton"]').should('not.exist');
+
+        cy.get('#movies [data-cy="rail-prev"]').should('be.visible').and('have.attr', 'aria-label', 'Previous Trending movies');
+        cy.get('#movies [data-cy="rail-next"]').should('be.visible').and('have.attr', 'aria-label', 'Next Trending movies');
+
+        const expectLeadingPoster = (index: number): void => {
+            cy.get('#movies-viewport').should(($viewport) => {
+                const viewport = $viewport[0].getBoundingClientRect();
+                const poster = $viewport.find('[data-cy="tv-program-rail-item"]').eq(index)[0];
+                expect(poster, `poster ${index + 1}`).to.exist;
+                const { left, right } = poster.getBoundingClientRect();
+                // The leading poster covers this point even when the loop exposes a sliver of its neighbor.
+                const leadingPoint = viewport.left + viewport.width / 4;
+                expect(left, `poster ${index + 1} starts before the leading point`).to.be.lessThan(leadingPoint);
+                expect(right, `poster ${index + 1} ends after the leading point`).to.be.greaterThan(leadingPoint);
+            });
+        };
+
+        expectLeadingPoster(0);
+        cy.get('#movies [data-cy="rail-next"]').click();
+        expectLeadingPoster(1);
+        cy.get('#movies [data-cy="rail-prev"]').click();
+        expectLeadingPoster(0);
+
+        cy.document().should((document) => {
+            const { clientWidth, scrollWidth } = document.documentElement;
+            expect(scrollWidth, 'page width').to.equal(clientWidth);
+        });
+
+        // Simulate the space used by a classic scrollbar on browsers with overlay scrollbars.
+        cy.get('main').invoke('css', 'width', 'calc(100% - 15px)');
+        cy.get('main').should(($main) => {
+            const content = $main[0].getBoundingClientRect();
+            const hero = $main.find('[data-cy="hero-slider"]')[0].getBoundingClientRect();
+            expect(hero.right, 'hero right edge with reserved scrollbar space').to.be.closeTo(content.right, 1);
+        });
     });
 });

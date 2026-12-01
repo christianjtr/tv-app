@@ -172,6 +172,9 @@ export default function Browse(): React.ReactElement {
                     </button>
                 ))}
             </nav>
+            <p className="browse-categories__hint" data-cy="browse-category-hint">
+                Swipe or scroll to see all categories.
+            </p>
 
             <div className="browse-controls">
                 {showMediaTypePicker && (

@@ -1,6 +1,10 @@
+main:has(.hero-slider) {
+    container-type: inline-size;
+}
+
 .hero-slider {
-    margin-left: calc(50% - 50vw);
-    width: 100vw;
+    margin-left: calc(50% - 50cqw);
+    width: 100cqw;
 }
 
 .hero-slider__viewport {
