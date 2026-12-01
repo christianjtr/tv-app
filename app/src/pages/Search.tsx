@@ -14,10 +14,11 @@ const Search: React.FC = (): React.ReactElement => {
     const { movies, isLoading: isLoadingMovies, hasError: hasMoviesError } = useSearchMovies(searchCriteria);
     const { tvShows, isLoading: isLoadingTVShows, hasError: hasTVShowsError } = useSearchTVShows(searchCriteria);
 
-    const results: (TVProgram & { tvProgramType: TVProgramType })[] = [
-        ...movies.map((movie) => ({ ...movie, tvProgramType: 'movie' as TVProgramType })),
-        ...tvShows.map((tvshow) => ({ ...tvshow, tvProgramType: 'tv-show' as TVProgramType })),
-    ];
+    const resultGroups: { title: string; type: TVProgramType; programs: TVProgram[] }[] = [
+        { title: 'Movies', type: 'movie' as TVProgramType, programs: movies },
+        { title: 'TV Shows', type: 'tv-show' as TVProgramType, programs: tvShows },
+    ].filter(({ programs }) => programs.length > 0);
+    const resultCount = movies.length + tvShows.length;
     const isLoading = isLoadingMovies || isLoadingTVShows;
     const hasError = hasMoviesError || hasTVShowsError;
     const hasQuery = searchCriteria.trim().length > 0;
@@ -37,7 +38,7 @@ const Search: React.FC = (): React.ReactElement => {
                     </div>
                     {hasQuery && !isLoading && !hasError && (
                         <span className="search-results__count">
-                            {results.length} {results.length === 1 ? 'title' : 'titles'}
+                            {resultCount} {resultCount === 1 ? 'title' : 'titles'}
                         </span>
                     )}
                 </div>
@@ -52,19 +53,38 @@ const Search: React.FC = (): React.ReactElement => {
                         Some search results could not be loaded. Reload the page to try again.
                     </p>
                 )}
-                {!isLoading && !hasError && results.length === 0 && (
+                {!isLoading && !hasError && resultCount === 0 && (
                     <div className="search-state search-state--empty" role="status">
                         <h3>{hasQuery ? 'No matches found' : 'Start with a search'}</h3>
                         <p>{hasQuery ? 'Try another title or check the spelling above.' : 'Open search in the header to find a movie or TV show.'}</p>
                     </div>
                 )}
-                {!isLoading && !hasError && results.length > 0 && (
-                    <div className="search-results__grid">
-                        {results.map(({ id, tvProgramType, ...item }, index) => (
-                            <TVProgramItem info={item} key={`program_${index}`} onClick={() => navigate(`/${detailPath[tvProgramType]}/${id}`)} />
-                        ))}
-                    </div>
-                )}
+                {!isLoading &&
+                    !hasError &&
+                    resultGroups.map(({ title, type, programs }) => (
+                        <section
+                            className="search-results__group"
+                            data-cy="search-results-group"
+                            aria-labelledby={`search-results-${type}`}
+                            key={type}
+                        >
+                            <div className="search-results__group-heading">
+                                <h2 id={`search-results-${type}`}>{title}</h2>
+                                <span className="search-results__group-count">
+                                    {programs.length} {programs.length === 1 ? 'title' : 'titles'}
+                                </span>
+                            </div>
+                            <div className="search-results__grid">
+                                {programs.map(({ id, ...item }, index) => (
+                                    <TVProgramItem
+                                        info={item}
+                                        key={`${type}-${id ?? index}`}
+                                        onClick={() => navigate(`/${detailPath[type]}/${id}`)}
+                                    />
+                                ))}
+                            </div>
+                        </section>
+                    ))}
             </section>
         </div>
     );

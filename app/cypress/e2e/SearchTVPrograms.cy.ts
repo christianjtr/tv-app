@@ -64,6 +64,46 @@ describe('Global search', () => {
         cy.get('[role="status"]').should('contain.text', 'Open search in the header');
     });
 
+    it('groups movie and TV show results separately', () => {
+        cy.intercept('GET', '**/api/movies/search*', {
+            body: {
+                page: 1,
+                results: [{ id: 550, title: 'Fight Club', images: { w185: 'https://example.org/fight-club.jpg' } }],
+            },
+        });
+        cy.intercept('GET', '**/api/tv-shows/search*', {
+            body: {
+                page: 1,
+                results: [{ id: 1399, name: 'Game of Thrones', images: { w185: 'https://example.org/game-of-thrones.jpg' } }],
+            },
+        });
+
+        cy.visit(`${Cypress.expose('APP_SEARCH_URL')}?query=shared`);
+
+        cy.get('[data-cy="search-results-group"]').should('have.length', 2);
+        cy.get('[data-cy="search-results-group"]')
+            .eq(0)
+            .within(() => {
+                cy.get('h2').should('have.text', 'Movies');
+                cy.get('.search-results__group-count').should('have.text', '1 title');
+                cy.get('[data-cy="tv-program-rail-item"]').should('contain.text', 'Fight Club');
+            });
+        cy.get('[data-cy="search-results-group"]')
+            .eq(1)
+            .within(() => {
+                cy.get('h2').should('have.text', 'TV Shows');
+                cy.get('.search-results__group-count').should('have.text', '1 title');
+                cy.get('[data-cy="tv-program-rail-item"]').should('contain.text', 'Game of Thrones');
+            });
+        cy.get('.search-results__count').should('have.text', '2 titles');
+
+        cy.get('[data-cy="search-results-group"]').eq(0).find('[data-cy="tv-program-rail-item"]').click();
+        cy.location('pathname').should('eq', '/tv-app/movies/550');
+        cy.go('back');
+        cy.get('[data-cy="search-results-group"]').eq(1).find('[data-cy="tv-program-rail-item"]').click();
+        cy.location('pathname').should('eq', '/tv-app/tv-shows/1399');
+    });
+
     it('restores a deep link redirected by GitHub Pages', () => {
         const appHomeURL = Cypress.expose('APP_HOME_URL');
         const route = `/search?query=${query}`;
