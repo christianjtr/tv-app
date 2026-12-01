@@ -4,8 +4,8 @@ info:
     description: TV app RESTFul API specs
     version: 1.0.0
 servers:
-    - url: http://localhost:3001/api
-      description: Development environment
+    - url: /api
+      description: API served by this host
 paths:
     /browse:
         get:
