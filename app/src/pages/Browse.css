@@ -21,6 +21,13 @@
     scrollbar-width: thin;
 }
 
+.browse-categories__hint {
+    color: #c0bdce;
+    display: none;
+    font-size: 0.8rem;
+    margin-top: -0.35rem;
+}
+
 .browse-categories__button,
 .browse-control-group button,
 .browse-pagination button {
@@ -272,6 +279,12 @@
     .browse-pagination {
         gap: 0.6rem;
         justify-content: space-between;
+    }
+}
+
+@media (max-width: 640px) {
+    .browse-categories__hint {
+        display: block;
     }
 }
 

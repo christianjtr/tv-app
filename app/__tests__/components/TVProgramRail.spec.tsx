@@ -6,10 +6,19 @@ import { TVProgram } from '../../src/types/TVProgram';
 import TVProgramRail from '../../src/components/TVProgramRail';
 
 const mockNavigate = jest.fn();
+const mockEmblaApi = {
+    canScrollPrev: jest.fn(() => true),
+    canScrollNext: jest.fn(() => true),
+    on: jest.fn(),
+    off: jest.fn(),
+    scrollPrev: jest.fn(),
+    scrollNext: jest.fn(),
+    scrollTo: jest.fn(),
+};
 
 jest.mock('embla-carousel-react', () => ({
     __esModule: true,
-    default: () => [jest.fn()],
+    default: () => [jest.fn(), mockEmblaApi],
 }));
 
 jest.mock('../../src/services/apis/tv-app/tv-app.config.ts', () => ({
@@ -37,6 +46,8 @@ describe('TVProgramRail component', () => {
 
     afterEach(() => {
         cleanup();
+        mockEmblaApi.canScrollPrev.mockReturnValue(true);
+        mockEmblaApi.canScrollNext.mockReturnValue(true);
     });
 
     afterAll(() => {
@@ -69,6 +80,29 @@ describe('TVProgramRail component', () => {
         expect(component.queryByTestId('not-found-component')).not.toBeInTheDocument();
         expect(screen.getByText('dummy-movies')).toBeInTheDocument();
         expect(component.container.querySelectorAll('[data-element="tv-program-rail-item"]').length).toBe(movieCollection.length);
+    });
+
+    it('renders accessible controls that move the rail', () => {
+        render(<TVProgramRail title="Movies" tvPrograms={movieCollection} tvProgramType="movie" />);
+
+        const previous = screen.getByRole('button', { name: 'Previous Movies' });
+        const next = screen.getByRole('button', { name: 'Next Movies' });
+
+        expect(previous).toHaveAttribute('aria-controls', 'movies-viewport');
+        expect(next).toHaveAttribute('aria-controls', 'movies-viewport');
+        fireEvent.click(previous);
+        fireEvent.click(next);
+        expect(mockEmblaApi.scrollPrev).toHaveBeenCalled();
+        expect(mockEmblaApi.scrollNext).toHaveBeenCalled();
+    });
+
+    it('omits controls when the items fit in the viewport', () => {
+        mockEmblaApi.canScrollPrev.mockReturnValue(false);
+        mockEmblaApi.canScrollNext.mockReturnValue(false);
+
+        render(<TVProgramRail title="Movies" tvPrograms={movieCollection} tvProgramType="movie" />);
+
+        expect(screen.queryByRole('group', { name: 'Movies controls' })).not.toBeInTheDocument();
     });
 
     it('should perform operation when clicked on one item whithin a rail - navigate to /{tv-program-type}/{id}', () => {

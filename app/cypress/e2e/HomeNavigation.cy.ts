@@ -57,6 +57,9 @@ describe('Home view page navigation', () => {
         cy.press('ArrowRight');
         cy.focused().should('have.attr', 'data-testid', 'btn_search');
         cy.press('ArrowDown');
+        cy.focused().then(($focused) => {
+            if ($focused.is('[data-cy="rail-prev"], [data-cy="rail-next"]')) cy.press('ArrowDown');
+        });
         cy.focused().should('have.attr', 'data-cy', 'tv-program-rail-item');
 
         cy.get(`${movieItems}:first-of-type`)
@@ -135,5 +138,40 @@ describe('Home view page navigation', () => {
                         cy.focused().should('have.attr', 'aria-label', lastMovieLabel);
                     });
             });
+    });
+
+    it('shows carousel controls and uses them to move through poster rails', () => {
+        cy.viewport(320, 640);
+        cy.visit(Cypress.expose('APP_HOME_URL'));
+        cy.get('[data-cy="skeleton"]').should('not.exist');
+
+        cy.get('#movies [data-cy="rail-prev"]').should('be.visible').and('have.attr', 'aria-label', 'Previous Trending movies');
+        cy.get('#movies [data-cy="rail-next"]').should('be.visible').and('have.attr', 'aria-label', 'Next Trending movies');
+
+        let initialLeft = 0;
+        cy.get('#movies')
+            .find('[data-cy="tv-program-rail-item"]')
+            .first()
+            .then(($card) => {
+                initialLeft = $card[0].getBoundingClientRect().left;
+            });
+        cy.get('#movies [data-cy="rail-next"]').click();
+        cy.get('#movies')
+            .find('[data-cy="tv-program-rail-item"]')
+            .first()
+            .should(($card) => {
+                expect($card[0].getBoundingClientRect().left).to.be.lessThan(initialLeft - 10);
+            });
+        cy.get('#movies [data-cy="rail-prev"]').click();
+        cy.get('#movies')
+            .find('[data-cy="tv-program-rail-item"]')
+            .first()
+            .should(($card) => {
+                expect($card[0].getBoundingClientRect().left).to.be.closeTo(initialLeft, 2);
+            });
+
+        cy.document().should((document) => {
+            expect(document.documentElement.scrollWidth).to.be.at.most(document.documentElement.clientWidth);
+        });
     });
 });

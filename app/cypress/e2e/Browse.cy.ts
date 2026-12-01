@@ -18,6 +18,23 @@ describe('Browse catalog', () => {
         });
     });
 
+    it('hints that Browse categories can be scrolled on a narrow screen', () => {
+        cy.viewport(320, 640);
+        cy.intercept('GET', '**/api/movies/trending*', { body: { page: 1, results: [] } });
+        cy.intercept('GET', '**/api/tv-shows/trending*', { body: { page: 1, results: [] } });
+        cy.visit(browseURL);
+
+        cy.get('[data-cy="browse-category-hint"]').should('be.visible').and('contain.text', 'Swipe or scroll');
+        cy.get('.browse-categories').should(($nav) => {
+            expect($nav[0].scrollWidth).to.be.greaterThan($nav[0].clientWidth);
+        });
+        cy.get('.browse-categories')
+            .scrollTo('right')
+            .should(($nav) => {
+                expect($nav[0].scrollLeft).to.be.greaterThan(0);
+            });
+    });
+
     it('paginates popular titles and switches between movie and TV results', () => {
         cy.intercept('GET', '**/api/movies/trending*', { body: { page: 1, results: [] } });
         cy.intercept('GET', '**/api/tv-shows/trending*', { body: { page: 1, results: [] } });
