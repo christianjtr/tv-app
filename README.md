@@ -16,12 +16,12 @@ Preferences and My List stay in the current browser. There are no accounts or cr
 
 ## Screenshots
 
-These screenshots were captured from the [live demo](https://christianjtr.github.io/tv-app/) on December 1, 2026. Catalog titles and availability can change.
+Home, Search, My List, and Mobile Home were captured from the [live demo](https://christianjtr.github.io/tv-app/) on December 1, 2026. Browse and title details were refreshed from the live demo on December 2, 2026. Catalog titles and availability can change.
 
 <table>
   <tr>
     <td><strong>Home</strong><br><img src="samples/current/home.jpeg" alt="Home page with featured-title carousel, Top Picks, and trending rails"></td>
-    <td><strong>Browse</strong><br><img src="samples/current/browse.jpeg" alt="Browse page showing regional streaming results and searchable preference controls"></td>
+    <td><strong>Browse</strong><br><img src="samples/current/browse.jpeg" alt="Browse page with Streaming selected, United Kingdom availability, JustWatch notice, and movie results"></td>
   </tr>
   <tr>
     <td><strong>Global search</strong><br><img src="samples/current/search.jpeg" alt="Search results for Dune across movies and TV shows"></td>
@@ -32,7 +32,7 @@ These screenshots were captured from the [live demo](https://christianjtr.github
 <details>
   <summary>Title details and mobile Home</summary>
   <p><strong>Title details:</strong> credits, season-specific watch availability, and episode ratings.</p>
-  <img src="samples/current/detail.jpeg" alt="Game of Thrones detail page with credits, seasons, watch availability, and episode ratings">
+  <img src="samples/current/detail.jpeg" alt="Game of Thrones detail page with four cast credits, poster-led season selection, JustWatch offer notice, and episode ratings">
   <p><strong>Mobile Home:</strong> the featured carousel and catalog rails at a narrow viewport.</p>
   <img src="samples/current/home-mobile.jpeg" alt="Mobile Home page with featured-title carousel and Top Picks">
 </details>
