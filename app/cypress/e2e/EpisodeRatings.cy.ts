@@ -177,24 +177,27 @@ describe('Episode ratings', () => {
 
         cy.wait('@longSeasonRatings');
         cy.get('.episode-ratings__episode').should('have.length', 12).first().should('contain.text', 'Long Season Episode 1');
-        cy.get('.episode-ratings__pagination')
+        cy.get('[data-cy="episode-ratings-pagination"]')
             .should('contain.text', '1–12 of 27 episodes')
             .and(($pagination) => {
-                expect(getComputedStyle($pagination[0]).marginTop).to.equal('32px');
+                const nav = $pagination[0];
+                expect(getComputedStyle(nav).marginTop).to.equal('32px');
+                expect(getComputedStyle(nav.querySelector('button')!).borderRadius).to.equal('999px');
+                expect(nav.querySelector('span')?.getAttribute('aria-live')).to.equal('polite');
             })
             .within(() => {
                 cy.contains('button', 'Previous').should('be.disabled');
                 cy.contains('button', 'Next').click();
             });
         cy.get('.episode-ratings__episode').should('have.length', 12).first().should('contain.text', 'Long Season Episode 13');
-        cy.get('.episode-ratings__pagination')
+        cy.get('[data-cy="episode-ratings-pagination"]')
             .should('contain.text', '13–24 of 27 episodes')
             .within(() => {
                 cy.contains('button', 'Previous').should('be.enabled');
                 cy.contains('button', 'Next').click();
             });
         cy.get('.episode-ratings__episode').should('have.length', 3).first().should('contain.text', 'Long Season Episode 25');
-        cy.get('.episode-ratings__pagination')
+        cy.get('[data-cy="episode-ratings-pagination"]')
             .should('contain.text', '25–27 of 27 episodes')
             .within(() => cy.contains('button', 'Next').should('be.disabled'));
         cy.get('.episode-ratings__grid').should(($grid) => {
@@ -204,10 +207,10 @@ describe('Episode ratings', () => {
         cy.get('.episode-ratings__season-select').select('1');
         cy.wait('@seasonOneRatings');
         cy.get('.episode-ratings__episode').first().should('contain.text', 'Winter Is Coming');
-        cy.get('.episode-ratings__pagination').should('not.exist');
+        cy.get('[data-cy="episode-ratings-pagination"]').should('not.exist');
         cy.get('.episode-ratings__season-select').select('8');
         cy.wait('@longSeasonRatings');
-        cy.get('.episode-ratings__pagination').should('contain.text', '1–12 of 27 episodes');
+        cy.get('[data-cy="episode-ratings-pagination"]').should('contain.text', '1–12 of 27 episodes');
     });
 
     it('does not offer an episode grid for movies or series without seasons', () => {

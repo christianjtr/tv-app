@@ -61,9 +61,9 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 
 ## Handoff
 
-- **Current:** `docs/align-product-documentation`, based on `origin/main` at `f1ad672` (PR #52 merged). This scope aligns public and technical documentation with the deployed product and API contract.
-- **Checks:** Chrome verified deployed Browse/detail UI and API responses plus Swagger at `/api/docs/`; refreshed Browse/detail screenshots from Pages on 2026-12-02. OpenAPI YAML parses and its 12 routes match the Express routers; all referenced screenshots exist; `git diff --check` passes. App/server test suites were not rerun for this documentation/spec-label scope.
+- **Current:** `feat/shared-pagination-control`, based on `origin/main` at `b31e6f3` (PR #53 merged). Browse and episode ratings now use one shared accessible pagination component, preserving Browse page numbers and episode ranges.
+- **Checks:** app lint and production build, 40 client tests, 70 server tests, all 31 Cypress tests in Chrome 158, and `git diff --check` pass. Existing React empty-`src` and ts-jest TS151002 warnings remain.
 - **Known limit:** My List loads one detail request per saved title; very large lists can reach the API's 60-request/minute limit. Consider batching or paging if list sizes grow.
 - **Open verification:** Episode-rating source/vote-count parity remains unverified; see ADR 0003. No performance Lighthouse or physical pointer/touch/remote device testing; Smart-TV browser compatibility is not promised. F17 remains open.
 - **Known documentation limit:** live catalog content and availability in screenshots change over time. The older `samples/home.png` and `samples/detail.png` are illustrative historical references, not pixel-perfect captures of baseline commit `8265cfd`.
-- **Next:** hand off this focused documentation scope for maintainer review. The OpenAPI title change deploys with the backend after merge; after this docs scope merges, handle the maintainer-requested shared Browse/episode-rating pagination control as a separate UI scope.
+- **Next:** hand off the verified shared pagination component for maintainer review. Do not start another scope before it is reviewed and merged.

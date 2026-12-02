@@ -289,40 +289,6 @@
     margin: 1rem 0 0;
 }
 
-.episode-ratings__pagination {
-    align-items: center;
-    display: flex;
-    gap: 1rem;
-    justify-content: space-between;
-    margin-top: 2rem;
-}
-
-.episode-ratings__pagination button {
-    background: transparent;
-    border: 1px solid var(--ratings-line);
-    border-radius: 0.5rem;
-    color: #f7a8d4;
-    cursor: pointer;
-    font: inherit;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.75rem;
-}
-
-.episode-ratings__pagination button:hover:not(:disabled) {
-    background: rgb(247 168 212 / 8%);
-}
-
-.episode-ratings__pagination button:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-}
-
-.episode-ratings__pagination span {
-    color: var(--ratings-muted);
-    font-size: 0.9rem;
-    text-align: center;
-}
-
 .episode-ratings__episode {
     align-items: center;
     display: flex;
@@ -565,15 +531,4 @@
 
     .episode-ratings__episode-score { min-height: 2.75rem; }
 
-    .episode-ratings__pagination {
-        gap: 0.35rem;
-    }
-
-    .episode-ratings__pagination button {
-        padding: 0.5rem;
-    }
-
-    .episode-ratings__pagination span {
-        font-size: 0.8rem;
-    }
 }
