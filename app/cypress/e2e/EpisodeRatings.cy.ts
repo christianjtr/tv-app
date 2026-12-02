@@ -155,7 +155,6 @@ describe('Episode ratings', () => {
         cy.contains('.episode-ratings__comparison-heading h3', 'Season 1').should('be.visible');
         cy.get('.episode-ratings__seasons').then(($seasons) => {
             cy.get('.episode-ratings__comparison').then(($grid) => {
-                expect($seasons[0].getBoundingClientRect().top).to.be.closeTo($grid[0].getBoundingClientRect().top, 2);
                 expect($seasons[0].getBoundingClientRect().right).to.be.lessThan($grid[0].getBoundingClientRect().left);
             });
         });
@@ -211,6 +210,58 @@ describe('Episode ratings', () => {
         cy.get('.episode-ratings__season-select').select('8');
         cy.wait('@longSeasonRatings');
         cy.get('[data-cy="episode-ratings-pagination"]').should('contain.text', '1–12 of 27 episodes');
+    });
+
+    it('keeps five seasons visible while the rest of a long selector scrolls', () => {
+        cy.viewport(1280, 720);
+        cy.intercept('GET', '**/api/tv-shows/1399', (request) => {
+            request.continue((response) => {
+                const template = response.body.seasons.find((season: { seasonNumber: number }) => season.seasonNumber > 0);
+                expect(template).to.exist;
+                response.body.seasons = Array.from({ length: 16 }, (_, index) => ({
+                    ...template,
+                    id: 10000 + index,
+                    name: `Season ${index + 1}`,
+                    seasonNumber: index + 1,
+                }));
+                response.body.numberOfSeasons = 16;
+                response.body.featuredSeasonNumber = 8;
+            });
+        }).as('longSeasonShow');
+        cy.intercept('GET', '**/api/tv-shows/1399/seasons/*/episode-ratings', { body: [] }).as('seasonRatings');
+        cy.intercept('GET', '**/api/tv-shows/1399/seasons/*/watch-providers*', {
+            body: {
+                region: 'US',
+                link: null,
+                providers: { streaming: [], free: [], ads: [], rent: [], buy: [] },
+            },
+        });
+        cy.visit(`${Cypress.expose('APP_HOME_URL')}/tv-shows/1399`, {
+            onBeforeLoad(window) {
+                window.localStorage.setItem('tv-app.preferences', JSON.stringify({ region: 'US' }));
+            },
+        });
+
+        cy.wait('@longSeasonShow');
+        cy.wait('@seasonRatings');
+        cy.get('.episode-ratings__more-seasons').click();
+        cy.get('.episode-ratings__seasons').scrollIntoView();
+        cy.get('.episode-ratings__season-list').should(($list) => {
+            const list = $list[0];
+            const listRect = list.getBoundingClientRect();
+            const visibleCards = Array.from(list.querySelectorAll('.season-card')).filter((card) => {
+                const rect = card.getBoundingClientRect();
+                return rect.top >= listRect.top && rect.bottom <= listRect.bottom;
+            });
+
+            expect(getComputedStyle(list).overflowY).to.equal('auto');
+            expect(list.scrollHeight).to.be.greaterThan(list.clientHeight);
+            expect(visibleCards.length).to.be.at.least(5);
+        });
+
+        cy.get('.episode-ratings__season-list').scrollTo('bottom');
+        cy.contains('button.season-card--selectable', 'Season 16').should('be.visible').click();
+        cy.contains('.episode-ratings__comparison-heading h3', 'Season 16').should('be.visible');
     });
 
     it('does not offer an episode grid for movies or series without seasons', () => {

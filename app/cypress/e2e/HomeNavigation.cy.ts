@@ -3,6 +3,17 @@ import 'cypress-wait-until';
 // COMMENT: Just an example on how to do a e2e test within the client-side app...
 
 describe('Home view page navigation', () => {
+    it('returns home from the brand link with keyboard activation', () => {
+        cy.viewport(320, 640);
+        cy.visit(`${Cypress.expose('APP_HOME_URL')}/browse`);
+
+        cy.get('[data-cy="site-brand-home"]').should('be.visible').and('have.attr', 'aria-label', 'TV app home').focus();
+        cy.press('Enter');
+
+        cy.location('pathname').should('match', /\/tv-app\/?$/);
+        cy.get('[data-cy="site-brand-home"]').should('have.attr', 'aria-current', 'page');
+    });
+
     it('should visit home page', () => {
         cy.visit(Cypress.expose('APP_HOME_URL'));
 

@@ -68,13 +68,13 @@ const Header: React.FC = (): React.ReactElement => {
     return (
         <header className={`site-header${isSearchOpen ? ' site-header--search-open' : ''}`}>
             <div className="site-header__inner">
-                <div className="site-brand">
+                <NavLink to="/" end className="site-brand" aria-label="TV app home" data-cy="site-brand-home">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <rect x="3" y="7" width="18" height="13" rx="2" />
                         <path d="m8 3 4 4 4-4" />
                     </svg>
                     <span>TV app</span>
-                </div>
+                </NavLink>
                 <nav className="site-navigation" aria-label="Main navigation">
                     <NavLink id="btn_home" data-testid="btn_home" to="/" end className="site-navigation__link">
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
