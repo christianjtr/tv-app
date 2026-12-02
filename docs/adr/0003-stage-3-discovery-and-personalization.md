@@ -93,6 +93,9 @@ The roadmap below has been implemented as independent, reviewed changes from the
 | `feat/local-personalization` — local preferences, My List, and Top Picks | Complete — [PR #41](https://github.com/christianjtr/tv-app/pull/41), merged as `deef2a9`. |
 | Browse preference controls | Complete — [PR #43](https://github.com/christianjtr/tv-app/pull/43), merged as `a81e75c`. |
 | Home and poster-rail carousel accessibility/layout | Complete — [PR #42](https://github.com/christianjtr/tv-app/pull/42) and [PR #44](https://github.com/christianjtr/tv-app/pull/44), merged as `08134ca` and `a2863c2`. |
+| Same-origin Swagger URL and grouped Search results | Complete — [PR #46](https://github.com/christianjtr/tv-app/pull/46), merged as `9c12c71`; [PR #47](https://github.com/christianjtr/tv-app/pull/47), merged as `0e35aa1`. |
+| JustWatch availability-change notice | Complete — [PR #48](https://github.com/christianjtr/tv-app/pull/48), merged as `b2f9b64`. |
+| Episode-rating pagination and poster-led sticky season selection | Complete — [PR #50](https://github.com/christianjtr/tv-app/pull/50), merged as `a91859c`; [PR #51](https://github.com/christianjtr/tv-app/pull/51), merged as `b96862e`. |
 
 The review gate in [ADR 0001](0001-sequential-modernization.md) remains in force for future work; this completed list is implementation history, not blanket authorization for new scopes.
 

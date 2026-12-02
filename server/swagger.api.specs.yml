@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
-    title: TV app sample API
-    description: TV app RESTFul API specs
+    title: TV App API
+    description: Public API for TV and movie catalogs, regional availability, and recommendation filters
     version: 1.0.0
 servers:
     - url: /api

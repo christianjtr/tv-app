@@ -18,7 +18,7 @@ flowchart LR
 - **Storage:** preferences and My List use browser `localStorage`; there is no user account or database.
 - **API reference:** [live Swagger UI](https://tv-app-nodejs-latest.onrender.com/api/docs/).
 
-The API includes Browse catalogs and regional filters, title search and details, credits, TV season episode ratings, season watch providers, and Top Picks. The deployed OpenAPI reference is the complete endpoint contract.
+The API includes Browse catalogs and regional filters, title search and details, credits, TV season episode ratings, season watch providers, and Top Picks. The deployed OpenAPI reference enumerates the catalog API routes and their main parameters and status codes. It defines response envelopes for Browse pages, country options, and episode ratings; Browse result item shapes and most other responses are not fully schema-typed.
 
 Catalog requests are limited to 60 per client IP per minute. Search queries are limited to 200 characters. Rate limiting and caching use process memory, so they are not shared across multiple server instances.
 
@@ -129,24 +129,25 @@ The workflow is [`.github/workflows/deployment.yml`](../.github/workflows/deploy
 
 ```mermaid
 flowchart LR
-    pr["Pull request to main"] --> checks["Validate workflows, lint, build, unit tests, Cypress"]
+    pr["Pull request to main"] --> checks["Validate workflows, lint, unit tests, Cypress, affected builds"]
     push["Matching source/config push to main"] --> checks
-    checks -->|"main push only"| pages["Build static client and publish demo branch"]
-    checks -->|"main push only"| image["Build and push SHA-tagged API image"]
+    checks -->|"main push; frontend/shared changes"| pages["Build static client and publish demo branch"]
+    checks -->|"main push; backend/shared changes"| image["Build and push SHA-tagged API image"]
     image --> hook["Trigger Render deploy hook"]
 ```
 
-- Pull requests to `main` run actionlint, both lint jobs and builds, client/server unit tests, and Cypress in Chrome.
-- Matching pushes to `main` publish the static Vite build to the `demo` branch and push a SHA-tagged backend image to Docker Hub. The workflow triggers Render to deploy that image.
+- Every pull request to `main`, including documentation-only PRs, runs actionlint, both lint jobs, client/server unit tests, and Cypress in Chrome. The production client and server builds run only when their workspace is affected.
+- Matching source/config pushes to `main` run the same checks. Changes under `app/**` publish the frontend; changes under `server/**` or the root Docker ignore file publish the backend image and trigger Render.
+- Changes to shared types, root dependencies, the Node pin, or the root TypeScript config build and deploy both workspaces. If changed-file detection cannot determine the diff, it safely selects both.
 - The production frontend is built with `VITE_API_BASE_URL=https://tv-app-nodejs-latest.onrender.com/api`, `VITE_APP_BASE_PATH=/tv-app`, and `VITE_ENABLE_API_MOCK=false`.
 - Repository secrets required by deployment are `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, and `RENDER_DEPLOY_HOOK_URL`. Secret values must never be committed.
 - Dependency and GitHub Action version updates remain manual per [ADR 0002](adr/0002-toolchain-readiness-before-stage-3.md).
 
-### Current API documentation screenshot
+### Historical API documentation screenshot
 
-Captured from the deployed Swagger UI on December 1, 2026:
+This screenshot was captured from the deployed Swagger UI on December 1, 2026, before the OpenAPI title was corrected. The live API reference above is authoritative.
 
-![Live Swagger UI including Browse, movie, and TV endpoints](../samples/technical/api-docs.jpeg)
+![Swagger UI with Browse, movie, and TV endpoints, captured December 1, 2026](../samples/technical/api-docs.jpeg)
 
 ### Historical technical and deployment captures
 
