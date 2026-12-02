@@ -61,9 +61,9 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 
 ## Handoff
 
-- **Current:** `feat/availability-change-copy`, based on `origin/main` at `0e35aa1` (PR #47 is merged). Availability-copy change is committed as `a24e0a7` and pushed to `origin/feat/availability-change-copy`; it is not contained in the local `origin/main`. PR/review status is unverified because `gh` is unauthenticated. Browse streaming/rental results and TV season availability remind users that provider offers can change.
-- **Checks:** app lint, production build, 40 client tests, all 30 Cypress tests in Chrome 158 with fixture-backed APIs, and `git diff --check` pass. Browse and episode-rating Cypress coverage checks the availability notice and JustWatch attribution.
+- **Current:** `feat/paginate-episode-ratings`, based on `origin/main` at `62610be` (PR #49 merged, including availability-copy). The episode-ratings scope is implementing 12-episode pages and a compact season selector at every viewport; changes are in progress.
+- **Checks:** app lint and production build pass; 40 client tests pass with the existing empty-`src` warning in a TVProgramRail test; all 31 Cypress tests pass in Chrome 158 with fixture-backed APIs; `git diff --check` passes.
 - **Known limit:** My List loads one detail request per saved title; very large lists can reach the API's 60-request/minute limit. Consider batching or paging if list sizes grow.
 - **Open verification:** Episode-rating source/vote-count parity remains unverified; see ADR 0003. No performance Lighthouse or physical pointer/touch/remote device testing; Smart-TV browser compatibility is not promised. F17 remains open.
 - **Known documentation limit:** live catalog content and availability in screenshots change over time. The older `samples/home.png` and `samples/detail.png` are illustrative historical references, not pixel-perfect captures of baseline commit `8265cfd`.
-- **Next:** hand off the availability-copy improvement for maintainer review. The Swagger, Search grouping, and availability-copy scopes complete the currently authorized suggestions; wait for further maintainer direction before starting another scope.
+- **Next:** hand off the verified episode-rating pagination and compact season selector for maintainer review. Changes remain uncommitted; do not start another scope before this one is reviewed and merged.

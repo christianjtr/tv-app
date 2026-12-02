@@ -43,7 +43,8 @@ The app API exposes Browse through `GET /api/browse` with `category`, `mediaType
 - **Movies:** show the director (`department = Directing`, `job = Director`) and a small number of top-billed cast members in TMDB billing order.
 - **TV:** show series creators and the most relevant aggregate cast. Do not imply that a series has one director; direction varies by episode or season.
 - Feature the season containing `next_episode_to_air` as **Current season**. If there is no next episode, use the season from `last_episode_to_air` as **Latest season** instead. Do not call a completed series' season current. Keep specials out of the current/latest regular-season selection.
-- Make **View more seasons** reveal the remaining seasons. Selecting a season updates its episode ratings and its watch-provider availability.
+- Use one compact season selector at every viewport. Selecting a season updates its episode ratings and its watch-provider availability.
+- Paginate episode ratings in groups of 12 with previous/next controls and a visible episode range; do not add a nested scroll region.
 - Show provider logos and names for the selected region and season, with TMDB's regional link where available. Do not imply the link always opens directly in the streaming service.
 - Keep the rating grid's score, missing-vote, missing-data, upcoming, loading, and error states distinct and in English. Never communicate rating bands by color alone.
 
