@@ -9,6 +9,7 @@ import {
     type TVShow,
     type TimeWindow,
 } from '@tv-app-packages/shared-types';
+import PaginationControls from '@components/PaginationControls';
 import TVProgramItem from '@components/TVProgamItem/TVProgramItem';
 import { getCatalog, getCountries } from '@services/apis/tv-app/browse.api.services';
 import { getBrowserRegion, getUserPreferences, updateUserPreferences } from '@services/userPreferences';
@@ -285,27 +286,14 @@ export default function Browse(): React.ReactElement {
                                 />
                             ))}
                         </div>
-                        <nav className="browse-pagination" aria-label="Catalog pages">
-                            <button
-                                type="button"
-                                data-cy="browse-previous"
-                                disabled={page <= 1}
-                                onClick={() => updateBrowseUrl({ page: String(page - 1) })}
-                            >
-                                Previous
-                            </button>
-                            <span>
-                                Page {page} of {totalPages}
-                            </span>
-                            <button
-                                type="button"
-                                data-cy="browse-next"
-                                disabled={page >= totalPages}
-                                onClick={() => updateBrowseUrl({ page: String(page + 1) })}
-                            >
-                                Next
-                            </button>
-                        </nav>
+                        <PaginationControls
+                            ariaLabel="Catalog pages"
+                            currentPage={page}
+                            totalPages={totalPages}
+                            label={`Page ${page} of ${totalPages}`}
+                            dataCyPrefix="browse"
+                            onPageChange={(nextPage) => updateBrowseUrl({ page: String(nextPage) })}
+                        />
                     </>
                 )}
             </section>

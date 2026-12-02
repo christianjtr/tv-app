@@ -105,6 +105,15 @@ describe('Browse catalog', () => {
         cy.wait('@browsePage');
         cy.location('search').should('include', 'page=2');
         cy.get('[data-cy="browse-previous"]').should('be.enabled');
+        cy.get('[data-cy="browse-pagination"]').should(($pagination) => {
+            const nav = $pagination[0];
+            expect(getComputedStyle(nav).marginTop).to.equal('32px');
+            expect(getComputedStyle(nav.querySelector('button')!).borderRadius).to.equal('999px');
+            expect(nav.querySelector('span')?.getAttribute('aria-live')).to.equal('polite');
+        });
+        cy.get('[data-cy="browse-previous"]').click();
+        cy.wait('@browsePage');
+        cy.location('search').should('include', 'page=1');
 
         cy.contains('[role="group"][aria-label="Media type"] button', 'TV Shows').click();
         cy.wait('@browsePage');

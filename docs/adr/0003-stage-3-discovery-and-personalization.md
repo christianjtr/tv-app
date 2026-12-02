@@ -45,7 +45,7 @@ The app API exposes Browse through `GET /api/browse` with `category`, `mediaType
 - Limit the detail-page cast to four people so credits cannot dominate the page height.
 - Feature the season containing `next_episode_to_air` as **Current season**. If there is no next episode, use the season from `last_episode_to_air` as **Latest season** instead. Do not call a completed series' season current. Keep specials out of the current/latest regular-season selection.
 - Keep season selection poster-led: show the selected season card and a revealable list on desktop, and a poster-preview picker on narrow screens. Keep the selector sticky below the site header while scrolling the ratings section. Selecting a season updates its episode ratings and watch-provider availability.
-- Paginate episode ratings in groups of 12 with previous/next controls and a visible episode range; do not add a nested scroll region.
+- Use one shared, accessible pagination control for Browse and episode ratings. Browse shows the current page; episode ratings show the visible episode range and remain paginated in groups of 12, without nested scrolling.
 - Give the episode score grid generous row and column spacing without reducing its responsive column count.
 - Show provider logos and names for the selected region and season, with TMDB's regional link where available. Do not imply the link always opens directly in the streaming service.
 - Keep the rating grid's score, missing-vote, missing-data, upcoming, loading, and error states distinct and in English. Never communicate rating bands by color alone.

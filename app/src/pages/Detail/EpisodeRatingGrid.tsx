@@ -1,6 +1,7 @@
 import { createElement, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { EpisodeRating, SeasonWatchProviders as SeasonWatchProvidersData, TVShowDetailed } from '@tv-app-packages/shared-types';
+import PaginationControls from '@components/PaginationControls';
 import { getEpisodeRatings, getSeasonWatchProviders } from '@services/apis/tv-app/tvshow.api.services';
 import SeasonCard from '@components/SeasonCard';
 import { getUserPreferences } from '@services/userPreferences';
@@ -45,7 +46,7 @@ function episodeDate(value: string): string {
 
 function EpisodeGrid({ showId, season }: { showId: number; season: Season }) {
     const [ratings, setRatings] = useState<SeasonRatings>();
-    const [page, setPage] = useState(0);
+    const [page, setPage] = useState(1);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -68,7 +69,7 @@ function EpisodeGrid({ showId, season }: { showId: number; season: Season }) {
     const episodeCount = Math.max(season.numberOfEpisodes, ratings instanceof Map ? Math.max(0, ...ratings.keys()) : 0);
     const episodeNumbers = Array.from({ length: episodeCount }, (_, index) => index + 1);
     const pageCount = Math.ceil(episodeCount / episodesPerPage);
-    const firstEpisodeIndex = page * episodesPerPage;
+    const firstEpisodeIndex = (page - 1) * episodesPerPage;
     const visibleEpisodeNumbers = episodeNumbers.slice(firstEpisodeIndex, firstEpisodeIndex + episodesPerPage);
     const today = new Date().toISOString().slice(0, 10);
     if (ratings instanceof Map && ratings.size === 0) {
@@ -122,17 +123,14 @@ function EpisodeGrid({ showId, season }: { showId: number; season: Season }) {
                 ))}
             </ol>
             {pageCount > 1 && (
-                <nav className="episode-ratings__pagination" aria-label={`Episode pages for ${season.name}`}>
-                    <button type="button" disabled={page === 0} onClick={() => setPage((currentPage) => currentPage - 1)}>
-                        Previous
-                    </button>
-                    <span aria-live="polite" aria-atomic="true">
-                        {firstEpisodeIndex + 1}–{Math.min(firstEpisodeIndex + episodesPerPage, episodeCount)} of {episodeCount} episodes
-                    </span>
-                    <button type="button" disabled={page >= pageCount - 1} onClick={() => setPage((currentPage) => currentPage + 1)}>
-                        Next
-                    </button>
-                </nav>
+                <PaginationControls
+                    ariaLabel={`Episode pages for ${season.name}`}
+                    currentPage={page}
+                    totalPages={pageCount}
+                    label={`${firstEpisodeIndex + 1}–${Math.min(firstEpisodeIndex + episodesPerPage, episodeCount)} of ${episodeCount} episodes`}
+                    dataCyPrefix="episode-ratings"
+                    onPageChange={setPage}
+                />
             )}
         </>
     );
