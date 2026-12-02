@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { createElement, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { EpisodeRating, SeasonWatchProviders as SeasonWatchProvidersData, TVShowDetailed } from '@tv-app-packages/shared-types';
 import { getEpisodeRatings, getSeasonWatchProviders } from '@services/apis/tv-app/tvshow.api.services';
+import SeasonCard from '@components/SeasonCard';
 import { getUserPreferences } from '@services/userPreferences';
 import './EpisodeRatingGrid.css';
 
@@ -235,8 +236,10 @@ export default function EpisodeRatingGrid({
     const [selectedSeasonNumber, setSelectedSeasonNumber] = useState(
         () => regularSeasons.find(({ seasonNumber }) => seasonNumber === featuredSeasonNumber)?.seasonNumber ?? regularSeasons[0]?.seasonNumber
     );
+    const [showAllSeasons, setShowAllSeasons] = useState(false);
     const selectedSeason = regularSeasons.find(({ seasonNumber }) => seasonNumber === selectedSeasonNumber) ?? regularSeasons[0];
     if (!seasons?.length) return null;
+    const visibleSeasons = showAllSeasons ? regularSeasons : selectedSeason ? [selectedSeason] : [];
 
     return (
         <section className="season-section episode-ratings" aria-labelledby="episode-ratings-title">
@@ -256,13 +259,38 @@ export default function EpisodeRatingGrid({
                             value={selectedSeason.seasonNumber}
                             onChange={(event) => setSelectedSeasonNumber(Number(event.currentTarget.value))}
                         >
+                            <button>{createElement('selectedcontent')}</button>
                             {regularSeasons.map((season) => (
                                 <option key={season.id} value={season.seasonNumber}>
-                                    {season.name} · {season.numberOfEpisodes} episodes
+                                    <img src={season.images.w185} alt="" loading="lazy" />
+                                    <span className="episode-ratings__option-copy">
+                                        <span className="episode-ratings__option-name">{season.name}</span>
+                                        <span className="episode-ratings__option-count">{season.numberOfEpisodes} episodes</span>
+                                    </span>
                                 </option>
                             ))}
                         </select>
                     )}
+                    {regularSeasons.length > 1 && (
+                        <button
+                            type="button"
+                            className="episode-ratings__more-seasons"
+                            aria-expanded={showAllSeasons}
+                            onClick={() => setShowAllSeasons((expanded) => !expanded)}
+                        >
+                            {showAllSeasons ? 'Show fewer seasons' : 'View more seasons'}
+                        </button>
+                    )}
+                    <div className={`episode-ratings__season-list${selectedSeason ? ' episode-ratings__season-list--selectable' : ''}`}>
+                        {visibleSeasons.map((season) => (
+                            <SeasonCard
+                                info={season}
+                                key={season.id}
+                                isSelected={season.seasonNumber === selectedSeason?.seasonNumber}
+                                onSelect={season.seasonNumber > 0 ? () => setSelectedSeasonNumber(season.seasonNumber) : undefined}
+                            />
+                        ))}
+                    </div>
                 </aside>
                 <div className="episode-ratings__comparison">
                     {selectedSeason ? (

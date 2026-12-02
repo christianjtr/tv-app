@@ -20,7 +20,8 @@ const Detail: React.FC = (): React.ReactElement => {
     const title = tvProgram?.title || tvProgram?.name;
     const releaseDate = tvProgram?.releaseDate || tvProgram?.firstAirDate;
     const formattedReleaseDate = releaseDate ? formatReleaseDate(releaseDate) : '';
-    const cast = tvProgram?.cast?.slice(0, 6) ?? [];
+    const cast = tvProgram?.cast?.slice(0, 4) ?? [];
+    const creators = tvProgram?.creators?.slice(0, 4) ?? [];
 
     const isTVShow = basePath === 'tv-shows';
     const watchlistType: WatchlistEntry['type'] = isTVShow ? 'tv-show' : 'movie';
@@ -130,9 +131,9 @@ const Detail: React.FC = (): React.ReactElement => {
                                         <strong>Director</strong> {tvProgram.director}
                                     </p>
                                 )}
-                                {isTVShow && tvProgram?.creators?.length ? (
+                                {isTVShow && creators.length > 0 ? (
                                     <p>
-                                        <strong>Created by</strong> {tvProgram.creators.join(', ')}
+                                        <strong>Created by</strong> {creators.join(', ')}
                                     </p>
                                 ) : null}
                                 {cast.length > 0 && (

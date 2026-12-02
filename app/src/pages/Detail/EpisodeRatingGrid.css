@@ -44,6 +44,14 @@
     min-width: 0;
 }
 
+.episode-ratings__seasons {
+    align-self: start;
+    background: #08080d;
+    position: sticky;
+    top: 5.5rem;
+    z-index: 5;
+}
+
 .episode-ratings__seasons > h3,
 .episode-ratings__comparison-heading h3 {
     color: #f7f5fb;
@@ -52,6 +60,28 @@
     font-weight: 600;
     letter-spacing: -0.02em;
     margin-bottom: 0.75rem;
+}
+
+.episode-ratings__season-list {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.episode-ratings__more-seasons {
+    background: transparent;
+    border: 1px solid var(--ratings-line);
+    border-radius: 0.5rem;
+    color: #f7a8d4;
+    cursor: pointer;
+    font: inherit;
+    margin: 0.25rem 0 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+}
+
+.episode-ratings__more-seasons:hover {
+    background: rgb(247 168 212 / 8%);
 }
 
 .episode-ratings__featured-season {
@@ -127,16 +157,51 @@
 }
 
 .episode-ratings__season-select {
-    appearance: auto;
-    background: #151720;
-    border: 1px solid var(--ratings-line);
-    border-radius: 0.5rem;
-    color: #f3f1f7;
-    display: block;
-    font: inherit;
-    min-height: 2.75rem;
-    padding: 0.4rem 0.7rem;
+    display: none;
+}
+
+.episode-ratings__season-list .season-card {
+    background: transparent;
+    border-radius: 0.75rem;
+    gap: 1rem;
+    padding: 0.75rem;
+}
+
+.episode-ratings__season-list .season-card--selectable {
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
     width: 100%;
+}
+
+.episode-ratings__season-list .season-card--selected .season-card__title {
+    color: #f7a8d4;
+}
+
+.episode-ratings__season-list .season-card--selected {
+    background: rgb(247 168 212 / 12%);
+}
+
+.episode-ratings__season-list .season-card__poster {
+    flex-basis: clamp(5rem, 7vw, 6.5rem);
+    width: clamp(5rem, 7vw, 6.5rem);
+}
+
+.episode-ratings__season-list .season-card__title {
+    font-size: 1.1rem;
+}
+
+.episode-ratings__season-list .season-card__rating {
+    background: transparent;
+    color: #d7c8ff;
+    font-size: 1rem;
+    padding: 0;
+}
+
+.episode-ratings__season-list .season-card__metadata {
+    font-size: 0.75rem;
+    margin-top: 0.4rem;
 }
 
 .episode-ratings__comparison-heading {
@@ -219,7 +284,7 @@
 
 .episode-ratings__grid {
     display: grid;
-    gap: 1.4rem 1.75rem;
+    gap: 2rem 2.5rem;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 1rem 0 0;
 }
@@ -229,7 +294,7 @@
     display: flex;
     gap: 1rem;
     justify-content: space-between;
-    margin-top: 1rem;
+    margin-top: 2rem;
 }
 
 .episode-ratings__pagination button {
@@ -370,11 +435,131 @@
         gap: 1.25rem;
         grid-template-columns: minmax(0, 1fr);
     }
+
+    .episode-ratings__season-select {
+        appearance: auto;
+        background: #151720;
+        border: 0;
+        border-radius: 0.5rem;
+        color: inherit;
+        display: block;
+        font: inherit;
+        min-height: 2.75rem;
+        padding: 0.4rem 0.7rem;
+        width: 100%;
+    }
+
+    .episode-ratings__season-list--selectable {
+        display: none;
+    }
+
+    .episode-ratings__more-seasons {
+        display: none;
+    }
+}
+
+@supports (appearance: base-select) {
+    @media (max-width: 900px) {
+        .episode-ratings__season-select,
+        .episode-ratings__season-select::picker(select) {
+            appearance: base-select;
+        }
+
+        .episode-ratings__season-select {
+            align-items: center;
+            background: #151720;
+            color: #f3f1f7;
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.5rem;
+        }
+
+        .episode-ratings__season-select > button {
+            align-items: center;
+            background: transparent;
+            border: 0;
+            color: inherit;
+            cursor: pointer;
+            display: flex;
+            flex: 1 1 auto;
+            font: inherit;
+            gap: 0.75rem;
+            min-width: 0;
+            text-align: left;
+            width: auto;
+        }
+
+        .episode-ratings__season-select selectedcontent {
+            align-items: center;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .episode-ratings__season-select selectedcontent img,
+        .episode-ratings__season-select option img {
+            aspect-ratio: 2 / 3;
+            border-radius: 0.3rem;
+            height: 4.25rem;
+            object-fit: cover;
+            width: 2.85rem;
+        }
+
+        .episode-ratings__option-copy {
+            display: grid;
+            gap: 0.2rem;
+        }
+
+        .episode-ratings__option-name {
+            font-size: 1rem;
+            font-weight: 650;
+        }
+
+        .episode-ratings__option-count {
+            color: var(--ratings-muted);
+            font-size: 0.8rem;
+        }
+
+        .episode-ratings__season-select::picker(select) {
+            background: #151720;
+            border: 0;
+            border-radius: 0.5rem;
+            color: #f3f1f7;
+            padding: 0.3rem;
+        }
+
+        .episode-ratings__season-select option {
+            align-items: center;
+            background: transparent;
+            border-radius: 0.35rem;
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.4rem;
+        }
+
+        .episode-ratings__season-select option:checked {
+            background: rgb(247 168 212 / 12%);
+        }
+
+        .episode-ratings__season-select::picker-icon {
+            color: #f7a8d4;
+            flex: 0 0 auto;
+            margin-inline-start: auto;
+            transition: rotate 160ms ease;
+        }
+
+        .episode-ratings__season-select:open::picker-icon {
+            rotate: 180deg;
+        }
+
+        .episode-ratings__season-select option::checkmark {
+            color: #f7a8d4;
+        }
+    }
 }
 
 @media (max-width: 639px) {
     .episode-ratings__grid {
-        gap: 1.1rem 0.75rem;
+        gap: 1.5rem 1rem;
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

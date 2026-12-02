@@ -19,9 +19,16 @@ describe('Episode ratings', () => {
             .should('contain.text', 'David Benioff')
             .and('contain.text', 'Kit Harington')
             .and('not.contain.text', 'Director');
+        cy.get('.detail-cast').should(($cast) => {
+            expect($cast.find('li')).to.have.length.at.most(4);
+        });
+        cy.get('.detail-credits > p').should(($creators) => {
+            expect($creators.text().replace('Created by', '').split(',')).to.have.length.at.most(4);
+        });
         const seasonSelect = '.episode-ratings__season-select';
         cy.get(seasonSelect).should('be.visible').and('have.value', '8');
         cy.get(`${seasonSelect} option`).should('have.length', 8);
+        cy.get('.episode-ratings__seasons').should('have.css', 'position', 'sticky');
         cy.get('#episode-ratings-title').should(($heading) => {
             const appWindow = $heading[0].ownerDocument.defaultView!;
             expect(appWindow.getComputedStyle($heading[0]).fontFamily).to.equal(
@@ -31,11 +38,13 @@ describe('Episode ratings', () => {
         });
         cy.contains('.episode-ratings__featured-season', 'Latest season').should('be.visible');
         cy.contains('.episode-ratings__heading p', 'original air dates').should('be.visible');
-        cy.get('.episode-ratings__seasons, .episode-ratings__comparison').should(($sections) => {
-            $sections.each((_, section) => {
-                expect(getComputedStyle(section).borderTopWidth).to.equal('0px');
-                expect(getComputedStyle(section).backgroundColor).to.equal('rgba(0, 0, 0, 0)');
-            });
+        cy.get('.episode-ratings__seasons').should(($seasons) => {
+            expect(getComputedStyle($seasons[0]).borderTopWidth).to.equal('0px');
+            expect(getComputedStyle($seasons[0]).backgroundColor).to.equal('rgb(8, 8, 13)');
+        });
+        cy.get('.episode-ratings__comparison').should(($comparison) => {
+            expect(getComputedStyle($comparison[0]).borderTopWidth).to.equal('0px');
+            expect(getComputedStyle($comparison[0]).backgroundColor).to.equal('rgba(0, 0, 0, 0)');
         });
         cy.wait('@seasonRatings');
         cy.wait('@seasonProviders');
@@ -52,6 +61,10 @@ describe('Episode ratings', () => {
         cy.contains('.season-providers__group', 'Stream One').should('be.visible');
         cy.contains('.episode-ratings__comparison-heading p', 'TMDB community scores').should('be.visible');
         cy.get('.episode-ratings__episode').should('have.length', 12);
+        cy.get('.episode-ratings__grid').should(($grid) => {
+            expect(getComputedStyle($grid[0]).rowGap).to.equal('24px');
+            expect(getComputedStyle($grid[0]).columnGap).to.equal('16px');
+        });
         cy.get('.episode-ratings__episode').first().should('contain.text', 'Winter Is Coming').and('contain.text', '9.1');
         cy.get('.episode-ratings__episode time').first().should('have.attr', 'datetime', '2011-04-17');
         cy.get('.episode-ratings__score')
@@ -78,8 +91,11 @@ describe('Episode ratings', () => {
 
         cy.get(seasonSelect).select('2');
         cy.wait('@seasonRatings');
-        cy.get(seasonSelect).should('have.value', '2');
-        cy.get(`${seasonSelect} option`).eq(1).should('contain.text', 'Season 2').and('contain.text', '10 episodes');
+        cy.get(`${seasonSelect} selectedcontent img`)
+            .should('be.visible')
+            .and('have.attr', 'src')
+            .and('include', '/w185/9xfNkPwDOqyeUvfNhs1XlWA0esP.jpg');
+        cy.get(`${seasonSelect} option`).eq(1).find('img').should('have.attr', 'src').and('include', '/w185/9xfNkPwDOqyeUvfNhs1XlWA0esP.jpg');
         cy.contains('.episode-ratings__comparison-heading h3', 'Season 2').should('be.visible');
         cy.get('.episode-ratings__episode').should('have.length', 10);
         cy.get('.episode-ratings__episode').eq(0).should('contain.text', 'The North Remembers').and('contain.text', 'No votes');
@@ -123,8 +139,19 @@ describe('Episode ratings', () => {
         cy.get('main').invoke('css', 'width', '');
 
         cy.viewport(1280, 900);
-        cy.get(seasonSelect).should('be.visible').and('have.value', '4').select('1');
-        cy.wait('@seasonRatings');
+        cy.get(seasonSelect).should('not.be.visible');
+        cy.get('.episode-ratings__season-list').should('be.visible');
+        cy.get('.episode-ratings__seasons').should('have.css', 'position', 'sticky');
+        cy.get('.episode-ratings__grid').should(($grid) => {
+            expect(getComputedStyle($grid[0]).rowGap).to.equal('32px');
+            expect(getComputedStyle($grid[0]).columnGap).to.equal('40px');
+        });
+        cy.get('.episode-ratings__more-seasons').should('contain.text', 'View more seasons').and('have.attr', 'aria-expanded', 'false').click();
+        cy.get('.episode-ratings__more-seasons').should('have.attr', 'aria-expanded', 'true');
+        cy.get('.episode-ratings__season-list .season-card').should('have.length', 8);
+        cy.get('.episode-ratings__season-list .season-card__poster').first().should('be.visible');
+        cy.contains('button.season-card--selectable', 'Season 4').should('have.attr', 'aria-pressed', 'true');
+        cy.contains('button.season-card--selectable', 'Season 1').click().should('have.attr', 'aria-pressed', 'true');
         cy.contains('.episode-ratings__comparison-heading h3', 'Season 1').should('be.visible');
         cy.get('.episode-ratings__seasons').then(($seasons) => {
             cy.get('.episode-ratings__comparison').then(($grid) => {
@@ -152,6 +179,9 @@ describe('Episode ratings', () => {
         cy.get('.episode-ratings__episode').should('have.length', 12).first().should('contain.text', 'Long Season Episode 1');
         cy.get('.episode-ratings__pagination')
             .should('contain.text', '1–12 of 27 episodes')
+            .and(($pagination) => {
+                expect(getComputedStyle($pagination[0]).marginTop).to.equal('32px');
+            })
             .within(() => {
                 cy.contains('button', 'Previous').should('be.disabled');
                 cy.contains('button', 'Next').click();
