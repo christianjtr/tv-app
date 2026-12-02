@@ -67,7 +67,7 @@ The Home featured-title carousel stays compact (20rem on narrow screens, 32rem o
 
 Use imagery as the main visual anchor, with a clear hierarchy from title to section heading to card title to metadata. In the detail view, organize the hero and score first, then credits and regional availability, followed by the current/latest season and episode grid. On small screens, keep provider and season controls usable without horizontal page overflow. My List is a poster grid; Top Picks is a catalog rail with a short explanation of its local preference basis.
 
-Interactive elements remain native links, buttons, and form controls. The TV App brand mark links to Home in addition to the explicit Home navigation item. Provide visible focus, a logical keyboard/remote focus order, adequately sized targets, descriptive names for provider logos, persistent empty/error states, and reduced-motion support. Rating text and status labels remain understandable without color.
+Interactive elements remain native links, buttons, and form controls. The TV App brand mark links to Home in addition to the explicit Home navigation item. Loading feedback pairs a visible message with an announced status; decorative skeletons reserve content space and remain hidden from assistive technology. Provide visible focus, a logical keyboard/remote focus order, adequately sized targets, descriptive names for provider logos, persistent empty/error states, and reduced-motion support. Rating text and status labels remain understandable without color.
 
 ## Evidence and open verification
 

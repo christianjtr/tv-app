@@ -1,9 +1,11 @@
 import React from 'react';
+import './Loading.css';
 
 const Loading: React.FC = (): React.ReactElement => {
     return (
-        <div className="min-h-screen bg-base-100 flex items-center justify-center" data-cy="loading">
-            <span className="loading loading-bars loading-lg"></span>
+        <div className="app-loading" data-cy="loading" role="status">
+            <span className="app-loading__spinner" aria-hidden="true"></span>
+            <span>Loading…</span>
         </div>
     );
 };

@@ -58,7 +58,11 @@ const TVProgramRail: React.FC<TVProgramRailProps> = (props: TVProgramRailProps):
         'tv-show': 'tv-shows',
     };
 
-    const Skeleton = <div className="program-rail__skeleton skeleton" data-testid="skeleton" data-cy="skeleton"></div>;
+    const skeletonCards = isLoading
+        ? Array.from({ length: 6 }, (_, index) => (
+              <div className="program-rail__skeleton skeleton" data-testid="skeleton" data-cy="skeleton" aria-hidden="true" key={index} />
+          ))
+        : null;
     const TVPrograms = tvPrograms.map(({ id, ...tvProgram }, index) => (
         <TVProgramItem
             key={id}
@@ -110,8 +114,13 @@ const TVProgramRail: React.FC<TVProgramRailProps> = (props: TVProgramRailProps):
             </div>
             {hasError && <p role="alert">Could not load {title.toLowerCase()}. Reload the page to try again.</p>}
             {!hasError && tvPrograms.length === 0 && !isLoading && <NotFound title="Ups, nothing here..." />}
-            <div id={`${railId}-viewport`} className="program-rail__viewport" ref={viewportRef}>
-                <div className="program-rail__track">{isLoading ? Skeleton : TVPrograms}</div>
+            {isLoading && (
+                <p className="sr-only" role="status">
+                    Loading {title}…
+                </p>
+            )}
+            <div id={`${railId}-viewport`} className="program-rail__viewport" ref={viewportRef} aria-busy={isLoading}>
+                <div className="program-rail__track">{isLoading ? skeletonCards : TVPrograms}</div>
             </div>
         </section>
     );

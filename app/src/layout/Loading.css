@@ -1,0 +1,31 @@
+.app-loading {
+    align-items: center;
+    color: #c0bdce;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: center;
+    min-height: calc(100vh - 4.5rem);
+    min-height: calc(100svh - 4.5rem);
+}
+
+.app-loading__spinner {
+    animation: app-loading-spin 900ms linear infinite;
+    aspect-ratio: 1;
+    border: 3px solid rgb(247 168 212 / 24%);
+    border-radius: 50%;
+    border-top-color: #f7a8d4;
+    width: 2.25rem;
+}
+
+@keyframes app-loading-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-loading__spinner {
+        animation: none;
+    }
+}

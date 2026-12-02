@@ -54,10 +54,13 @@ describe('TVProgramRail component', () => {
         jest.clearAllMocks();
     });
 
-    it('should render the skeleton if @isLoading prop is set to  === true', () => {
+    it('announces loading and renders a row of decorative skeleton posters', () => {
         const component = render(<TVProgramRail title="dummy-movies" tvPrograms={movieCollection} tvProgramType="movie" isLoading />);
 
-        expect(component.getByTestId('skeleton')).toBeInTheDocument();
+        expect(component.getByRole('status')).toHaveTextContent('Loading dummy-movies…');
+        expect(component.getAllByTestId('skeleton')).toHaveLength(6);
+        expect(component.container.querySelector('#movies-viewport')).toHaveAttribute('aria-busy', 'true');
+        expect(component.getAllByTestId('skeleton')[0]).toHaveAttribute('aria-hidden', 'true');
     });
 
     it('should render the NotFound component if no items have provided', () => {
