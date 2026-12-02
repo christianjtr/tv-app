@@ -44,7 +44,7 @@ The app API exposes Browse through `GET /api/browse` with `category`, `mediaType
 - **TV:** show up to four series creators and four people from the most relevant aggregate cast. Do not imply that a series has one director; direction varies by episode or season.
 - Limit the detail-page cast to four people so credits cannot dominate the page height.
 - Feature the season containing `next_episode_to_air` as **Current season**. If there is no next episode, use the season from `last_episode_to_air` as **Latest season** instead. Do not call a completed series' season current. Keep specials out of the current/latest regular-season selection.
-- Keep season selection poster-led: show the selected season card and a revealable list on desktop, and a poster-preview picker on narrow screens. Keep the selector sticky below the site header while scrolling the ratings section. Selecting a season updates its episode ratings and watch-provider availability.
+- Keep season selection poster-led: show the selected season card and a revealable list on desktop, and a poster-preview picker on narrow screens. When expanded on desktop, keep at least five season entries visible and make the remainder vertically scrollable; keep the selector sticky below the site header while scrolling the ratings section. Selecting a season updates its episode ratings and watch-provider availability.
 - Use one shared, accessible pagination control for Browse and episode ratings. Browse shows the current page; episode ratings show the visible episode range and remain paginated in groups of 12, without nested scrolling.
 - Give the episode score grid generous row and column spacing without reducing its responsive column count.
 - Show provider logos and names for the selected region and season, with TMDB's regional link where available. Do not imply the link always opens directly in the streaming service.
@@ -67,7 +67,7 @@ The Home featured-title carousel stays compact (20rem on narrow screens, 32rem o
 
 Use imagery as the main visual anchor, with a clear hierarchy from title to section heading to card title to metadata. In the detail view, organize the hero and score first, then credits and regional availability, followed by the current/latest season and episode grid. On small screens, keep provider and season controls usable without horizontal page overflow. My List is a poster grid; Top Picks is a catalog rail with a short explanation of its local preference basis.
 
-Interactive elements remain native links, buttons, and form controls. Provide visible focus, a logical keyboard/remote focus order, adequately sized targets, descriptive names for provider logos, persistent empty/error states, and reduced-motion support. Rating text and status labels remain understandable without color.
+Interactive elements remain native links, buttons, and form controls. The TV App brand mark links to Home in addition to the explicit Home navigation item. Loading feedback pairs a visible message with an announced status; decorative skeletons reserve content space and remain hidden from assistive technology. Provide visible focus, a logical keyboard/remote focus order, adequately sized targets, descriptive names for provider logos, persistent empty/error states, and reduced-motion support. Rating text and status labels remain understandable without color.
 
 ## Evidence and open verification
 

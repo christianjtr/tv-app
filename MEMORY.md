@@ -61,9 +61,10 @@ Keep this file concise: record verified facts, durable constraints, decisions wi
 
 ## Handoff
 
-- **Current:** `feat/shared-pagination-control`, based on `origin/main` at `b31e6f3` (PR #53 merged). Browse and episode ratings now use one shared accessible pagination component, preserving Browse page numbers and episode ranges.
-- **Checks:** app lint and production build, 40 client tests, 70 server tests, all 31 Cypress tests in Chrome 158, and `git diff --check` pass. Existing React empty-`src` and ts-jest TS151002 warnings remain.
+- **Current:** `feat/season-selector-header-polish`, based on `origin/main` at `279eacb` (PR #54 merged). This branch adds a scrollable desktop season selector with at least five entries visible, a brand link to Home, restrained header polish, and accessible full-page/rail loading feedback.
+- **Checks:** app lint and production build, 41 client tests, all 33 Cypress tests in Chrome 158, server build via the E2E setup, and `git diff --check` passed. Server unit tests were not run. The client suite still reports React's empty-`src` warning; the prior ts-jest TS151002 warning was not rechecked.
 - **Known limit:** My List loads one detail request per saved title; very large lists can reach the API's 60-request/minute limit. Consider batching or paging if list sizes grow.
 - **Open verification:** Episode-rating source/vote-count parity remains unverified; see ADR 0003. No performance Lighthouse or physical pointer/touch/remote device testing; Smart-TV browser compatibility is not promised. F17 remains open.
+- **UI verification:** The desktop selector overflow and brand-to-Home behavior are covered by [EpisodeRatings Cypress](app/cypress/e2e/EpisodeRatings.cy.ts) and [HomeNavigation Cypress](app/cypress/e2e/HomeNavigation.cy.ts). Accessible full-page and rail loading states are covered by [Loading tests](app/__tests__/components/Loading.spec.tsx) and [TVProgramRail tests](app/__tests__/components/TVProgramRail.spec.tsx); mobile season selection remains unchanged.
 - **Known documentation limit:** live catalog content and availability in screenshots change over time. The older `samples/home.png` and `samples/detail.png` are illustrative historical references, not pixel-perfect captures of baseline commit `8265cfd`.
-- **Next:** hand off the verified shared pagination component for maintainer review. Do not start another scope before it is reviewed and merged.
+- **Next:** hand off this focused branch for maintainer review. Do not approve or merge it, or start another scope, before review and authorization.
