@@ -1,5 +1,5 @@
 # GitHub Actions
 
-[`deployment.yml`](deployment.yml) runs workflow validation, client/server lint and builds, unit tests, and Cypress on pull requests to `main`. Matching pushes to `main` also publish the frontend to the `demo` branch, build and push the backend image, and trigger its Render deployment.
+[`deployment.yml`](deployment.yml) runs workflow validation, client/server lint, unit tests, and Cypress on every pull request to `main`. It builds only the affected frontend or backend; shared types and root build dependencies trigger both builds. On matching pushes to `main`, it publishes the frontend to `demo` only for frontend/shared changes, and builds/pushes the backend image and triggers Render only for backend/shared changes.
 
 See the [technical, development, and deployment guide](../../docs/technical-and-deployment.md#hosted-deployment) for deployment details.

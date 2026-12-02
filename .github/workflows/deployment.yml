@@ -6,7 +6,8 @@ on:
         paths:
           - '.dockerignore'
           - '.nvmrc'
-          - '.github/workflows/deployment.yml'
+          - '.github/workflows/**'
+          - 'biome.jsonc'
           - 'package.json'
           - 'package-lock.json'
           - 'tsconfig.json'
@@ -24,9 +25,14 @@ jobs:
     run-tests:
         name: Run unit tests and e2e
         runs-on: ubuntu-latest
+        outputs:
+            frontend: ${{ steps.detect-changes.outputs.frontend }}
+            backend: ${{ steps.detect-changes.outputs.backend }}
 
         steps:
             - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
             - name: Install actionlint
               run: |
                   curl -fsSLo /tmp/actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
@@ -40,23 +46,34 @@ jobs:
                   node-version-file: .nvmrc
                   cache: "npm"
             - run: test "$(npm --version)" = "11.20.0"
+            - name: Test changed-workspace detection
+              run: node --test scripts/detectChangedWorkspaces.test.mjs
+            - name: Detect changed workspaces
+              id: detect-changes
+              run: node scripts/detectChangedWorkspaces.mjs
+              env:
+                  BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+                  HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
             - run: npm ci
             - run: npm run build:shared-types
             - run: npm run lint --prefix app
             - run: npm run lint --prefix server
             - name: Build production client
+              if: steps.detect-changes.outputs.frontend == 'true'
               run: npm run build:prod --prefix app
               env:
                   VITE_API_BASE_URL: https://example.invalid/api
                   VITE_APP_BASE_PATH: /tv-app
                   VITE_ENABLE_API_MOCK: "false"
-            - run: npm run build --prefix server
+            - name: Build server
+              if: steps.detect-changes.outputs.backend == 'true'
+              run: npm run build --prefix server
             - run: npm run test:client
             - run: npm run test:server
             - run: npm run test:client:cy
 
     publish-demo:
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.run-tests.outputs.frontend == 'true'
         needs: run-tests
         name: Build and publish GitHub Pages demo
         runs-on: ubuntu-latest
@@ -100,7 +117,7 @@ jobs:
                   git -C demo push origin HEAD:demo
 
     dockerize-build-and-push:
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.run-tests.outputs.backend == 'true'
         needs: run-tests
         name: Build and push backend image
         runs-on: ubuntu-latest

@@ -14,7 +14,7 @@ The current toolchain pins Node.js 26.13.1 and npm 11.20.0. PR #23 updated the w
 - Finish and review the Stage 2 toolchain work before starting Stage 3 feature implementation.
 - Keep each Stage 2 item on its own focused branch and PR. This ADR records the roadmap; it does not authorize every item for implementation.
 - **BiomeJS migration (completed):** it was selected as the first Stage 2 effort and implemented in `build/biomejs-migration`. Biome's unresolved-import rule remains disabled; TypeScript and bundler builds verify module resolution.
-- **CI and Actions maintenance — implemented in PR #23:** `checkout@v7`, `setup-node@v7`, `actionlint`, PR lint/build/tests, and Chrome-based Cypress.
+- **CI and Actions maintenance — established in PR #23:** `checkout@v7`, `setup-node@v7`, `actionlint`, PR lint/build/tests, and Chrome-based Cypress. The follow-up in `build/selective-ci-cd` keeps workflow validation, both workspaces' lint/unit tests, and Cypress on every PR, while selecting frontend/backend builds and main-branch deployments from changed workspace paths. Shared types and root build inputs trigger both sides.
 - **Dependency maintenance — audit complete in PR #19:** full and production npm audits report zero vulnerabilities. Keep npm and Action updates manual; do not add Dependabot until PR volume and grouping are reconsidered.
 - **Action pinning:** retain major-version tags; revisit immutable commit-SHA pins if the maintenance process changes.
 - **Test-runner maintenance — implemented in PR #23:** Cypress runs in Chrome rather than deprecated Electron.
@@ -25,7 +25,7 @@ The current toolchain pins Node.js 26.13.1 and npm 11.20.0. PR #23 updated the w
 ## Stage 2 exit criteria
 
 - Biome lint/format behavior is verified against the existing rules; any uncovered rules are explicitly retained or accepted by the maintainer.
-- CI validates workflow syntax, lint, client/server builds, unit tests, and Cypress on the appropriate pull-request paths.
+- CI validates workflow syntax, both workspaces' lint/unit tests, and Cypress on every PR; frontend/backend builds and main deployments run only for affected workspaces, with shared inputs triggering both.
 - Workflow action references and automated dependency-update policy are reviewed and documented.
 - A fresh full and production-only dependency audit is recorded; unresolved development findings have an explicit disposition.
 - The Cypress browser/runtime warning is resolved or has a documented, accepted limit.
